@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marksheet A4 PDF Maker — সিঙ্গেল ও বাল্ক মার্কশিট মেকার</title>
+
+    <!-- Google Fonts: Inter & Hind Siliguri for crisp Bengali + English typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- PDF-Lib for client-side PDF creation & page imposition -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+    <!-- PDF.js for live high-resolution canvas preview -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .drop-zone-active {
+            border-color: #4f46e5 !important;
+            background-color: #eef2ff !important;
+        }
+        .sheet-canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 0.75rem;
+            background: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.08);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (No alert() used) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- Print & Usage Help Modal -->
+    <div id="helpModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full max-h-[88vh] overflow-y-auto p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-bold text-slate-900">প্রিন্ট করার সহজ গাইড (শিক্ষকদের জন্য)</h3>
+                <button id="closeHelpBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="বন্ধ করুন">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+                <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
+                    <p class="font-bold text-indigo-900 mb-1">১. ডুপ্লেক্স প্রিন্টার (অটোমেটিক উভয় পিঠ প্রিন্ট):</p>
+                    <p class="text-xs text-indigo-800">সরাসরি <strong>"PDF ডাউনলোড"</strong> করে প্রিন্ট দিন। প্রিন্ট সেটিংসে <strong>Print on Both Sides → Flip on Short Edge</strong> (Landscape-এ) অথবা <strong>Flip on Long Edge</strong> (Portrait-এ) সিলেক্ট করুন। উল্টো পিঠ উল্টে গেলে <strong>"উল্টো পিঠ ১৮০° ঘোরান"</strong> অপশনটি চালু করুন।</p>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+                    <p class="font-bold text-emerald-900 mb-1">২. সাধারণ প্রিন্টার (এক পিঠ প্রিন্ট হয় — বাল্ক মোডে):</p>
+                    <p class="text-xs text-emerald-800">প্রথমে <strong>"শুধু ১ম পিঠ (All Fronts)"</strong> ডাউনলোড করে সব কাগজে প্রিন্ট দিন। এরপর প্রিন্ট হওয়া কাগজগুলো উল্টে প্রিন্টারের ট্রে-তে দিন এবং <strong>"শুধু উল্টো পিঠ (All Backs)"</strong> প্রিন্ট করুন। কাগজের ক্রম উল্টে গেলে <strong>"উল্টো পিঠ রিভার্স ক্রমে"</strong> টিক দিয়ে নিন।</p>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
+                    <p class="font-bold text-amber-900 mb-1">৩. প্রিন্টারে কাগজ আটকে গেলে (Paper Jam):</p>
+                    <p class="text-xs text-amber-800">বাল্ক মোডে <strong>"ছাত্রছাত্রী রেঞ্জ"</strong> (যেমন: ২১ থেকে ৫০) সিলেক্ট করে শুধু বাকি মার্কশিটগুলো পুনরায় তৈরি ও প্রিন্ট করতে পারবেন।</p>
+                </div>
+            </div>
+            <div class="pt-2 text-right">
+                <button id="closeHelpBtnBottom" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer">বুঝেছি</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">মার্কশিট A4 PDF মেকার</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">৬ পাতার PDF থেকে ১টি A4 কাগজে (৫ পাতা) প্রিন্ট-রেডি মার্কশিট</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="helpBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>প্রিন্ট গাইড</span>
+                </button>
+                <button id="demoBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>ডেমো PDF দিয়ে টেস্ট করুন</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+
+        <!-- Mode Switcher: Single Marksheet vs Bulk Print -->
+        <div class="mb-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="modeSingleBtn" type="button" class="mode-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3 rounded-xl border text-left transition cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-sm">
+                <div class="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-sm font-bold leading-tight">সিঙ্গেল মার্কশিট প্রিন্ট (Single)</div>
+                    <div class="text-[11px] opacity-85 mt-0.5">১ জন ছাত্র/ছাত্রীর ৬ পাতার PDF থেকে ১টি A4 মার্কশিট</div>
+                </div>
+            </button>
+
+            <button id="modeBulkBtn" type="button" class="mode-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3 rounded-xl border text-left transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+                <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-sm font-bold leading-tight">বাল্ক প্রিন্ট — পুরো ক্লাস একসাথে (Bulk)</div>
+                    <div class="text-[11px] opacity-80 mt-0.5">সব ছাত্রছাত্রীর একসাথে PDF (৬ × ছাত্র সংখ্যা) বা একাধিক PDF</div>
+                </div>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN: Upload, Schematic & Settings -->
+            <div class="lg:col-span-4 space-y-6">
+
+                <!-- 1. Upload Card -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <h2 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">১</span>
+                        <span id="uploadCardTitle">PDF ফাইল আপলোড করুন</span>
+                    </h2>
+                    <p id="uploadCardDesc" class="text-xs text-slate-500 mb-4">১ জন ছাত্র/ছাত্রীর ৬ পাতার PDF ফাইল সিলেক্ট করুন। সম্পূর্ণ কাজ আপনার ব্রাউজারেই হবে।</p>
+
+                    <!-- Drag & Drop Zone -->
+                    <label id="dropZone" for="pdfInput" class="block border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-50/70">
+                        <input id="pdfInput" type="file" accept="application/pdf" class="hidden">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                            </svg>
+                        </div>
+                        <p id="dropZoneTitle" class="text-sm font-semibold text-slate-800">ক্লিক করুন অথবা PDF ফাইল এখানে ড্র্যাগ করুন</p>
+                        <p id="dropZoneSub" class="text-xs text-slate-400 mt-1">৬ পাতার PDF প্রয়োজন (পাতা ২, ৩, ৪, ৫, ৬ ব্যবহৃত হবে)</p>
+                    </label>
+
+                    <!-- Loaded File Info -->
+                    <div id="fileInfoBox" class="hidden mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p id="fileNameDisplay" class="text-xs font-bold text-emerald-900 truncate"></p>
+                            <p id="fileMetaDisplay" class="text-[11px] text-emerald-700 mt-0.5"></p>
+                        </div>
+                        <button id="clearFileBtn" type="button" class="shrink-0 p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-100 transition cursor-pointer" title="ফাইল সরান">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2. Layout Visual Schematic -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <h2 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">২</span>
+                        পেজ লেআউট নকশা (১ম পাতা বাদ)
+                    </h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500 mb-1.5 text-center">১ম পিঠ (Front)</p>
+                            <div id="schematicFront" class="aspect-[1.414/1] bg-slate-100 rounded-xl border border-slate-300 p-1.5 flex gap-1"></div>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500 mb-1.5 text-center">উল্টো পিঠ (Back)</p>
+                            <div id="schematicBack" class="aspect-[1.414/1] bg-slate-100 rounded-xl border border-slate-300 p-1.5 flex gap-1"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Customization Settings -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">৩</span>
+                            সেটিংস কাস্টমাইজ করুন
+                        </h2>
+                        <button id="resetSettingsBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer">রিসেট করুন</button>
+                    </div>
+
+                    <!-- Quick 1-Click Presets -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">কুইক প্রিসেট (১ ক্লিকে সেট করুন)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="presetLandscapeBtn" type="button" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-indigo-200 bg-indigo-50/70 text-indigo-800 hover:bg-indigo-100 transition cursor-pointer">
+                                আড়াআড়ি স্ট্যান্ডার্ড
+                            </button>
+                            <button id="presetPortraitBtn" type="button" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer">
+                                লম্বালম্বি (৪ ও ৬ পাশে)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Orientation -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">A4 কাগজের ধরন</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" data-orientation="landscape" class="orient-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">
+                                আড়াআড়ি (Landscape)
+                            </button>
+                            <button type="button" data-orientation="portrait" class="orient-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+                                লম্বালম্বি (Portrait)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Page 4 & 6 Split Mode -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">পাতা ৪ এবং ৬ কীভাবে বসবে?</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" data-split="vertical" class="split-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">
+                                ৪ উপরে, ৬ নিচে
+                            </button>
+                            <button type="button" data-split="horizontal" class="split-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+                                ৪ বামে, ৬ ডানে
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Page 4 & 6 Rotation -->
+                    <div>
+                        <label for="rotate46" class="block text-xs font-semibold text-slate-700 mb-1.5">পাতা ৪ ও ৬ ঘোরানো (Rotation)</label>
+                        <select id="rotate46" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="auto" selected>অটো-ফিট (স্বয়ংক্রিয় ৯০° — সেরা ফলাফল)</option>
+                            <option value="90">৯০° বামে ঘোরান (+90°)</option>
+                            <option value="-90">৯০° ডানে ঘোরান (-90°)</option>
+                            <option value="0">ঘোরাবেন না (0°)</option>
+                        </select>
+                    </div>
+
+                    <!-- Fit Mode -->
+                    <div>
+                        <label for="fitMode" class="block text-xs font-semibold text-slate-700 mb-1.5">পেজ ফিট করার ধরন</label>
+                        <select id="fitMode" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="contain" selected>সঠিক অনুপাত বজায় রাখুন (প্রস্তাবিত)</option>
+                            <option value="stretch">পুরো জায়গা জুড়ে ফিট করুন (Stretch)</option>
+                        </select>
+                    </div>
+
+                    <!-- Sliders for Margin & Gap -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>বাইরের মার্জিন</span>
+                                <span id="marginVal" class="text-indigo-600">6 pt</span>
+                            </div>
+                            <input id="marginSlider" type="range" min="0" max="36" value="6" class="w-full accent-indigo-600 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>মাঝের ফাঁকা (Gap)</span>
+                                <span id="gapVal" class="text-indigo-600">6 pt</span>
+                            </div>
+                            <input id="gapSlider" type="range" min="0" max="32" value="6" class="w-full accent-indigo-600 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Back Side Printer Alignment Offset (Fine-Tune) -->
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-700">উল্টো পিঠ অ্যালাইনমেন্ট (প্রিন্টার অফসেট)</span>
+                            <span class="text-[10px] text-slate-400">±20 pt</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-600 mb-0.5">
+                                    <span>ডানে-বামে (X)</span>
+                                    <span id="offsetXVal" class="font-semibold text-indigo-600">0 pt</span>
+                                </div>
+                                <input id="offsetXSlider" type="range" min="-20" max="20" value="0" class="w-full accent-indigo-600 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-600 mb-0.5">
+                                    <span>উপরে-নিচে (Y)</span>
+                                    <span id="offsetYVal" class="font-semibold text-indigo-600">0 pt</span>
+                                </div>
+                                <input id="offsetYSlider" type="range" min="-20" max="20" value="0" class="w-full accent-indigo-600 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Toggle Checkboxes -->
+                    <div class="space-y-2.5 pt-1 border-t border-slate-100">
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input id="showGuides" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-600">
+                            <span class="text-xs font-medium text-slate-700">মাঝে ভাঁজ করার দাগ (Fold Guide Line) দেখান</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input id="showBorders" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
+                            <span class="text-xs font-medium text-slate-700">প্রতিটি পাতার চারপাশে হালকা বর্ডার দেখান</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input id="flipBack180" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
+                            <span class="text-xs font-medium text-slate-700">উল্টো পিঠ ১৮০° ঘোরান (ডুপ্লেক্স প্রিন্টারের জন্য)</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input id="showSerialBadge" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
+                            <span class="text-xs font-medium text-slate-700">কোণায় সিরিয়াল নম্বর (#1, #2...) দেখান</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input id="swapFront" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
+                            <span class="text-xs font-medium text-slate-700">১ম পিঠ অদলবদল করুন (পাতা ৫ ↔ পাতা ২)</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input id="swapBack" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
+                            <span class="text-xs font-medium text-slate-700">উল্টো পিঠ অদলবদল করুন (পাতা ৪,৬ ↔ পাতা ৩)</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input id="swap46" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
+                            <span class="text-xs font-medium text-slate-700">পাতা ৪ ও ৬ অদলবদল করুন (পাতা ৪ ↔ পাতা ৬)</span>
+                        </label>
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT COLUMN: Live Preview & Download Actions -->
+            <div class="lg:col-span-8 space-y-5">
+
+                <!-- Action Bar -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900">A4 মার্কশিট প্রিভিউ</h2>
+                            <p id="previewSubtitle" class="text-xs sm:text-sm text-slate-500">আপনার PDF আপলোড করলে এখানে লাইভ প্রিভিউ দেখা যাবে</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                            <button id="printBtn" type="button" disabled class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed transition cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                                </svg>
+                                <span>প্রিন্ট করুন</span>
+                            </button>
+                            <button id="downloadBtn" type="button" disabled class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 disabled:opacity-45 disabled:shadow-none disabled:cursor-not-allowed transition cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                </svg>
+                                <span id="downloadBtnText">PDF ডাউনলোড করুন</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bulk Print Controls (Visible in Bulk Mode when a PDF is loaded) -->
+                    <div id="bulkToolsPanel" class="hidden pt-4 border-t border-slate-100 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                <span class="font-bold text-slate-700">ছাত্রছাত্রী রেঞ্জ (Print Range):</span>
+                                <input id="rangeStartInput" type="number" min="1" value="1" class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <span class="text-slate-500">থেকে</span>
+                                <input id="rangeEndInput" type="number" min="1" value="1" class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <button id="applyRangeBtn" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition cursor-pointer">প্রয়োগ করুন</button>
+                            </div>
+                            <span id="bulkRangeSummary" class="text-xs font-semibold text-indigo-700"></span>
+                        </div>
+
+                        <!-- Manual Duplex Download Options for Single-Sided Printers -->
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-emerald-900">সাধারণ প্রিন্টারের জন্য (ম্যানুয়াল ডুপ্লেক্স — আলাদা ১ম ও উল্টো পিঠ):</span>
+                                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 cursor-pointer select-none">
+                                    <input id="reverseBacksCheck" type="checkbox" class="w-3.5 h-3.5 rounded accent-emerald-600">
+                                    <span>উল্টো পিঠ রিভার্স ক্রমে (শেষ থেকে শুরু)</span>
+                                </label>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button id="downloadFrontsBtn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    <span>১. শুধু ১ম পিঠ ডাউনলোড (All Fronts)</span>
+                                </button>
+                                <button id="downloadBacksBtn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    <span>২. শুধু উল্টো পিঠ ডাউনলোড (All Backs)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Batch Selector (Visible when multiple students are loaded) -->
+                <div id="batchBar" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-xs sm:text-sm font-semibold text-indigo-900">
+                        মোট <span id="totalSetsCount">1</span> জন ছাত্রছাত্রীর মার্কশিট পাওয়া গেছে
+                        <span id="singleModeHint" class="hidden text-xs font-normal text-indigo-700 ml-1">(সিঙ্গেল মোডে বর্তমানে নির্বাচিত ১ জনের PDF ডাউনলোড হবে)</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="prevSetBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-indigo-200 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-40 cursor-pointer">← আগেরটি</button>
+                        <div class="flex items-center gap-1 bg-white border border-indigo-200 rounded-lg px-2 py-1">
+                            <span class="text-xs text-slate-500">নং</span>
+                            <input id="jumpSetInput" type="number" min="1" value="1" class="w-12 text-center text-xs font-bold text-indigo-900 focus:outline-none">
+                            <span id="currentSetTotalLabel" class="text-xs text-slate-500">/ 1</span>
+                        </div>
+                        <button id="nextSetBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-indigo-200 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-40 cursor-pointer">পরেরটি →</button>
+                    </div>
+                </div>
+
+                <!-- Preview Area -->
+                <div id="previewWrapper" class="bg-slate-200/70 rounded-2xl border border-slate-200 p-4 sm:p-6 min-h-[460px] flex flex-col items-center justify-center relative">
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="text-center max-w-md py-12">
+                        <div class="w-16 h-16 rounded-2xl bg-white text-indigo-500 shadow-sm border border-slate-200 flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-800 mb-1.5">এখনো কোনো PDF আপলোড করা হয়নি</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            বাম পাশ থেকে আপনার ৬ পাতার (বা পুরো ক্লাসের বাল্ক) PDF আপলোড করুন, অথবা উপরের <strong>"ডেমো PDF দিয়ে টেস্ট করুন"</strong> বাটনে ক্লিক করে এখনই দেখে নিন।
+                        </p>
+                    </div>
+
+                    <!-- Loading Spinner & Bulk Progress Overlay -->
+                    <div id="loadingOverlay" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm rounded-2xl z-10 flex flex-col items-center justify-center gap-3 p-6">
+                        <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                        <p id="loadingText" class="text-sm font-semibold text-indigo-900">A4 মার্কশিট তৈরি হচ্ছে...</p>
+                        <div id="progressWrap" class="hidden w-full max-w-xs space-y-1">
+                            <div class="w-full h-2.5 bg-indigo-100 rounded-full overflow-hidden">
+                                <div id="progressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-150" style="width: 0%"></div>
+                            </div>
+                            <p id="progressSubText" class="text-[11px] text-center font-medium text-indigo-700">0%</p>
+                        </div>
+                    </div>
+
+                    <!-- Rendered A4 Sheets Container -->
+                    <div id="sheetsContainer" class="hidden w-full space-y-6">
+                        <!-- Side 1: Front -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between px-1">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-900 bg-indigo-100 px-2.5 py-1 rounded-lg">
+                                    A4 — ১ম পিঠ (Front Side)
+                                </span>
+                                <span class="text-xs font-medium text-slate-500">পাতা ২ এবং পাতা ৫</span>
+                            </div>
+                            <canvas id="canvasFront" class="sheet-canvas"></canvas>
+                        </div>
+
+                        <!-- Side 2: Back -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between px-1">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-lg">
+                                    A4 — উল্টো পিঠ (Back Side)
+                                </span>
+                                <span class="text-xs font-medium text-slate-500">অর্ধেকে পাতা ৩ • বাকি অর্ধেকে পাতা ৪ ও ৬</span>
+                            </div>
+                            <canvas id="canvasBack" class="sheet-canvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+            ১০০% নিরাপদ — আপনার PDF ফাইল কোনো সার্ভারে আপলোড হয় না, সম্পূর্ণ প্রসেসিং আপনার ডিভাইসেই সম্পন্ন হয়। শিক্ষকদের সুবিধার্থে তৈরি।
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Configure PDF.js worker
+            if (window.pdfjsLib) {
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+
+            // Standard A4 dimensions in PDF points (72 points = 1 inch)
+            const A4_SHORT = 595.28; // 210 mm
+            const A4_LONG  = 841.89; // 297 mm
+
+            // Guards against overlapping async PDF builds when sliders/buttons change rapidly
+            let currentGenId = 0;
+
+            // Application State
+            const state = {
+                mode: 'single',          // 'single' | 'bulk'
+                sourceBytes: null,       // Uint8Array of uploaded (or merged) PDF
+                sourceFileName: '',
+                sourcePageCount: 0,
+                outputBytes: null,       // Uint8Array of generated A4 marksheet PDF
+                totalSets: 0,            // Total 6-page student groups available in source PDF
+                rangeStart: 1,           // 1-indexed start student for bulk export
+                rangeEnd: 1,             // 1-indexed end student for bulk export
+                currentSetIndex: 0,      // Currently previewed student index within active range (0-indexed)
+                settings: {
+                    orientation: 'landscape', // 'landscape' | 'portrait'
+                    splitMode: 'vertical',    // 'vertical' (4 top, 6 bottom) | 'horizontal' (4 left, 6 right)
+                    rotate46: 'auto',         // 'auto' | '90' | '-90' | '0'
+                    fitMode: 'contain',       // 'contain' | 'stretch'
+                    margin: 6,                // outer margin in points
+                    gap: 6,                   // inner gap in points
+                    backOffsetX: 0,           // fine-tune printer alignment X for back side
+                    backOffsetY: 0,           // fine-tune printer alignment Y for back side
+                    showGuides: true,         // center fold dashed line
+                    showBorders: false,       // subtle light border around placed pages
+                    flipBack180: false,       // rotate entire back side 180 deg for duplex printers
+                    showSerialBadge: false,   // subtle #1, #2 corner label for bulk sorting
+                    swapFront: false,         // swap page 2 & 5
+                    swapBack: false,          // swap page 3 & (4,6)
+                    swap46: false,            // swap page 4 & 6
+                }
+            };
+
+            // DOM Elements
+            const els = {
+                modeSingleBtn: document.getElementById('modeSingleBtn'),
+                modeBulkBtn: document.getElementById('modeBulkBtn'),
+                uploadCardTitle: document.getElementById('uploadCardTitle'),
+                uploadCardDesc: document.getElementById('uploadCardDesc'),
+                dropZoneTitle: document.getElementById('dropZoneTitle'),
+                dropZoneSub: document.getElementById('dropZoneSub'),
+                dropZone: document.getElementById('dropZone'),
+                pdfInput: document.getElementById('pdfInput'),
+                fileInfoBox: document.getElementById('fileInfoBox'),
+                fileNameDisplay: document.getElementById('fileNameDisplay'),
+                fileMetaDisplay: document.getElementById('fileMetaDisplay'),
+                clearFileBtn: document.getElementById('clearFileBtn'),
+                demoBtn: document.getElementById('demoBtn'),
+                helpBtn: document.getElementById('helpBtn'),
+                helpModal: document.getElementById('helpModal'),
+                closeHelpBtn: document.getElementById('closeHelpBtn'),
+                closeHelpBtnBottom: document.getElementById('closeHelpBtnBottom'),
+                resetSettingsBtn: document.getElementById('resetSettingsBtn'),
+                presetLandscapeBtn: document.getElementById('presetLandscapeBtn'),
+                presetPortraitBtn: document.getElementById('presetPortraitBtn'),
+                orientBtns: document.querySelectorAll('.orient-btn'),
+                splitBtns: document.querySelectorAll('.split-btn'),
+                rotate46: document.getElementById('rotate46'),
+                fitMode: document.getElementById('fitMode'),
+                marginSlider: document.getElementById('marginSlider'),
+                marginVal: document.getElementById('marginVal'),
+                gapSlider: document.getElementById('gapSlider'),
+                gapVal: document.getElementById('gapVal'),
+                offsetXSlider: document.getElementById('offsetXSlider'),
+                offsetXVal: document.getElementById('offsetXVal'),
+                offsetYSlider: document.getElementById('offsetYSlider'),
+                offsetYVal: document.getElementById('offsetYVal'),
+                showGuides: document.getElementById('showGuides'),
+                showBorders: document.getElementById('showBorders'),
+                flipBack180: document.getElementById('flipBack180'),
+                showSerialBadge: document.getElementById('showSerialBadge'),
+                swapFront: document.getElementById('swapFront'),
+                swapBack: document.getElementById('swapBack'),
+                swap46: document.getElementById('swap46'),
+                schematicFront: document.getElementById('schematicFront'),
+                schematicBack: document.getElementById('schematicBack'),
+                previewSubtitle: document.getElementById('previewSubtitle'),
+                printBtn: document.getElementById('printBtn'),
+                downloadBtn: document.getElementById('downloadBtn'),
+                downloadBtnText: document.getElementById('downloadBtnText'),
+                bulkToolsPanel: document.getElementById('bulkToolsPanel'),
+                rangeStartInput: document.getElementById('rangeStartInput'),
+                rangeEndInput: document.getElementById('rangeEndInput'),
+                applyRangeBtn: document.getElementById('applyRangeBtn'),
+                bulkRangeSummary: document.getElementById('bulkRangeSummary'),
+                reverseBacksCheck: document.getElementById('reverseBacksCheck'),
+                downloadFrontsBtn: document.getElementById('downloadFrontsBtn'),
+                downloadBacksBtn: document.getElementById('downloadBacksBtn'),
+                batchBar: document.getElementById('batchBar'),
+                totalSetsCount: document.getElementById('totalSetsCount'),
+                singleModeHint: document.getElementById('singleModeHint'),
+                jumpSetInput: document.getElementById('jumpSetInput'),
+                currentSetTotalLabel: document.getElementById('currentSetTotalLabel'),
+                prevSetBtn: document.getElementById('prevSetBtn'),
+                nextSetBtn: document.getElementById('nextSetBtn'),
+                emptyState: document.getElementById('emptyState'),
+                loadingOverlay: document.getElementById('loadingOverlay'),
+                loadingText: document.getElementById('loadingText'),
+                progressWrap: document.getElementById('progressWrap'),
+                progressBar: document.getElementById('progressBar'),
+                progressSubText: document.getElementById('progressSubText'),
+                sheetsContainer: document.getElementById('sheetsContainer'),
+                canvasFront: document.getElementById('canvasFront'),
+                canvasBack: document.getElementById('canvasBack'),
+                toastContainer: document.getElementById('toastContainer'),
+            };
+
+            /**
+             * Null-safe event binder helper to prevent runtime errors.
+             */
+            function bindEvent(el, eventName, handler) {
+                if (el && typeof el.addEventListener === 'function') {
+                    el.addEventListener(eventName, handler);
+                }
+            }
+
+            /**
+             * Displays a clean toast notification (never uses alert()).
+             */
+            function showToast(message, type = 'info') {
+                if (!els.toastContainer) return;
+                const colors = {
+                    success: 'bg-emerald-600 text-white border-emerald-700',
+                    error: 'bg-rose-600 text-white border-rose-700',
+                    warning: 'bg-amber-500 text-white border-amber-600',
+                    info: 'bg-slate-800 text-white border-slate-900',
+                };
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+                toast.textContent = message;
+                els.toastContainer.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('opacity-0', 'translate-y-2');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3800);
+            }
+
+            /**
+             * Switches between 'single' and 'bulk' print modes and updates all relevant UI elements.
+             */
+            function setAppMode(newMode) {
+                state.mode = newMode;
+                const isBulk = newMode === 'bulk';
+
+                if (isBulk) {
+                    els.modeBulkBtn.className = 'mode-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3 rounded-xl border text-left transition cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-sm';
+                    els.modeBulkBtn.querySelector('div').className = 'w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center shrink-0';
+                    els.modeSingleBtn.className = 'mode-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3 rounded-xl border text-left transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+                    els.modeSingleBtn.querySelector('div').className = 'w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0';
+
+                    els.pdfInput.setAttribute('multiple', 'multiple');
+                    els.uploadCardTitle.textContent = 'বাল্ক PDF ফাইল আপলোড করুন';
+                    els.uploadCardDesc.textContent = 'পুরো ক্লাসের একসাথে (৬ × ছাত্র সংখ্যা পাতার) ১টি PDF অথবা একাধিক ৬ পাতার PDF একসাথে সিলেক্ট করুন।';
+                    els.dropZoneTitle.textContent = 'বাল্ক PDF ফাইল ক্লিক বা ড্র্যাগ করুন (একাধিক ফাইলও দেওয়া যাবে)';
+                    els.dropZoneSub.textContent = 'প্রতি ৬ পাতায় ১ জন ছাত্র/ছাত্রী (যেমন ৬০ পাতা = ১০টি মার্কশিট)';
+                    els.downloadBtnText.textContent = 'সম্পূর্ণ বাল্ক PDF ডাউনলোড';
+                } else {
+                    els.modeSingleBtn.className = 'mode-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3 rounded-xl border text-left transition cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-sm';
+                    els.modeSingleBtn.querySelector('div').className = 'w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center shrink-0';
+                    els.modeBulkBtn.className = 'mode-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3 rounded-xl border text-left transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+                    els.modeBulkBtn.querySelector('div').className = 'w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0';
+
+                    els.pdfInput.removeAttribute('multiple');
+                    els.uploadCardTitle.textContent = 'PDF ফাইল আপলোড করুন';
+                    els.uploadCardDesc.textContent = '১ জন ছাত্র/ছাত্রীর ৬ পাতার PDF ফাইল সিলেক্ট করুন। সম্পূর্ণ কাজ আপনার ব্রাউজারেই হবে।';
+                    els.dropZoneTitle.textContent = 'ক্লিক করুন অথবা PDF ফাইল এখানে ড্র্যাগ করুন';
+                    els.dropZoneSub.textContent = '৬ পাতার PDF প্রয়োজন (পাতা ২, ৩, ৪, ৫, ৬ ব্যবহৃত হবে)';
+                    els.downloadBtnText.textContent = 'PDF ডাউনলোড করুন';
+                }
+
+                if (state.sourceBytes) {
+                    state.currentSetIndex = 0;
+                    generateMarksheetPDF();
+                }
+            }
+
+            /**
+             * Syncs all settings inputs in the DOM from state.settings (used by presets & reset).
+             */
+            function syncSettingsUI() {
+                const s = state.settings;
+                els.orientBtns.forEach(b => {
+                    const active = b.dataset.orientation === s.orientation;
+                    b.className = active
+                        ? 'orient-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600'
+                        : 'orient-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+                });
+                els.splitBtns.forEach(b => {
+                    const active = b.dataset.split === s.splitMode;
+                    b.className = active
+                        ? 'split-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600'
+                        : 'split-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+                });
+                els.rotate46.value = s.rotate46;
+                els.fitMode.value = s.fitMode;
+                els.marginSlider.value = s.margin;
+                els.marginVal.textContent = `${s.margin} pt`;
+                els.gapSlider.value = s.gap;
+                els.gapVal.textContent = `${s.gap} pt`;
+                els.offsetXSlider.value = s.backOffsetX;
+                els.offsetXVal.textContent = `${s.backOffsetX} pt`;
+                els.offsetYSlider.value = s.backOffsetY;
+                els.offsetYVal.textContent = `${s.backOffsetY} pt`;
+                els.showGuides.checked = s.showGuides;
+                els.showBorders.checked = s.showBorders;
+                els.flipBack180.checked = s.flipBack180;
+                els.showSerialBadge.checked = s.showSerialBadge;
+                els.swapFront.checked = s.swapFront;
+                els.swapBack.checked = s.swapBack;
+                els.swap46.checked = s.swap46;
+                updateSchematic();
+            }
+
+            /**
+             * Updates the visual mini-schematic to reflect current layout settings.
+             */
+            function updateSchematic() {
+                const { orientation, splitMode, swapFront, swapBack, swap46 } = state.settings;
+                const isLand = orientation === 'landscape';
+                const aspectClass = isLand ? 'aspect-[1.414/1]' : 'aspect-[1/1.414]';
+                const dirClass = isLand ? 'flex-row' : 'flex-col';
+
+                const frontFirst = swapFront ? 'পাতা ৫' : 'পাতা ২';
+                const frontSecond = swapFront ? 'পাতা ২' : 'পাতা ৫';
+
+                els.schematicFront.className = `${aspectClass} bg-slate-100 rounded-xl border border-slate-300 p-1.5 flex ${dirClass} gap-1`;
+                els.schematicFront.innerHTML = `
+                    <div class="flex-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-800 text-[10px] font-bold flex items-center justify-center">${frontFirst}</div>
+                    <div class="flex-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-800 text-[10px] font-bold flex items-center justify-center">${frontSecond}</div>
+                `;
+
+                const p4Label = swap46 ? 'পাতা ৬' : 'পাতা ৪';
+                const p6Label = swap46 ? 'পাতা ৪' : 'পাতা ৬';
+                const subDir = splitMode === 'vertical' ? 'flex-col' : 'flex-row';
+
+                const halfP3 = `<div class="flex-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-bold flex items-center justify-center">পাতা ৩</div>`;
+                const halfP46 = `
+                    <div class="flex-1 flex ${subDir} gap-1">
+                        <div class="flex-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-800 text-[10px] font-bold flex items-center justify-center">${p4Label}</div>
+                        <div class="flex-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-800 text-[10px] font-bold flex items-center justify-center">${p6Label}</div>
+                    </div>
+                `;
+
+                els.schematicBack.className = `${aspectClass} bg-slate-100 rounded-xl border border-slate-300 p-1.5 flex ${dirClass} gap-1`;
+                els.schematicBack.innerHTML = swapBack ? (halfP46 + halfP3) : (halfP3 + halfP46);
+            }
+
+            /**
+             * Determines whether rotating an embedded page by 90°/-90° fills the target box better.
+             */
+            function getAutoRotation(embeddedPage, box, preferredAngle = 90) {
+                const pageIsLandscape = embeddedPage.width > embeddedPage.height;
+                const boxIsLandscape = box.w > box.h;
+                return pageIsLandscape !== boxIsLandscape ? preferredAngle : 0;
+            }
+
+            /**
+             * Draws an embedded PDF page neatly centered inside a target box,
+             * supporting 0°, +90°, and -90° rotations cleanly in PDF coordinate space.
+             */
+            function drawPageInBox(targetPage, embeddedPage, box, fitMode, rotateDeg = 0) {
+                const { degrees } = PDFLib;
+                const srcW = embeddedPage.width;
+                const srcH = embeddedPage.height;
+                const isRotated = Math.abs(rotateDeg) === 90;
+
+                // Visual dimensions of the source page after rotation
+                const effSrcW = isRotated ? srcH : srcW;
+                const effSrcH = isRotated ? srcW : srcH;
+
+                let visW, visH;
+                if (fitMode === 'stretch') {
+                    visW = box.w;
+                    visH = box.h;
+                } else {
+                    const scale = Math.min(box.w / effSrcW, box.h / effSrcH);
+                    visW = effSrcW * scale;
+                    visH = effSrcH * scale;
+                }
+
+                // Bottom-left visual corner of the centered page inside box
+                const visX = box.x + (box.w - visW) / 2;
+                const visY = box.y + (box.h - visH) / 2;
+
+                if (rotateDeg === 90) {
+                    targetPage.drawPage(embeddedPage, {
+                        x: visX + visW,
+                        y: visY,
+                        width: visH,
+                        height: visW,
+                        rotate: degrees(90),
+                    });
+                } else if (rotateDeg === -90) {
+                    targetPage.drawPage(embeddedPage, {
+                        x: visX,
+                        y: visY + visH,
+                        width: visH,
+                        height: visW,
+                        rotate: degrees(-90),
+                    });
+                } else {
+                    targetPage.drawPage(embeddedPage, {
+                        x: visX,
+                        y: visY,
+                        width: visW,
+                        height: visH,
+                    });
+                }
+            }
+
+            /**
+             * Draws a subtle dashed fold line down the center of the A4 sheet.
+             */
+            function drawCenterFoldLine(page, pageW, pageH, isLandscape, rgb) {
+                const lineColor = rgb(0.75, 0.78, 0.84);
+                if (isLandscape) {
+                    page.drawLine({
+                        start: { x: pageW / 2, y: 8 },
+                        end: { x: pageW / 2, y: pageH - 8 },
+                        thickness: 0.75,
+                        color: lineColor,
+                        dashArray: [4, 4],
+                    });
+                } else {
+                    page.drawLine({
+                        start: { x: 8, y: pageH / 2 },
+                        end: { x: pageW - 8, y: pageH / 2 },
+                        thickness: 0.75,
+                        color: lineColor,
+                        dashArray: [4, 4],
+                    });
+                }
+            }
+
+            /**
+             * Draws a subtle optional border around a slot box.
+             */
+            function drawOptionalBorder(page, box, rgb) {
+                page.drawRectangle({
+                    x: box.x,
+                    y: box.y,
+                    width: box.w,
+                    height: box.h,
+                    borderColor: rgb(0.82, 0.85, 0.89),
+                    borderWidth: 0.6,
+                });
+            }
+
+            /**
+             * Core PDF Generation Algorithm using pdf-lib.
+             * Processes every 6-page chunk of the source PDF into 2 A4 pages:
+             *  - Output Page 1 (Front): Page 2 & Page 5
+             *  - Output Page 2 (Back): Half 1 = Page 3, Half 2 = Page 4 & Page 6
+             */
+            async function generateMarksheetPDF() {
+                if (!state.sourceBytes) return;
+
+                const genId = ++currentGenId;
+                els.loadingOverlay.classList.remove('hidden');
+                els.loadingText.textContent = 'A4 মার্কশিট তৈরি হচ্ছে...';
+
+                try {
+                    const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
+                    const srcDoc = await PDFDocument.load(state.sourceBytes);
+                    const totalPages = srcDoc.getPageCount();
+
+                    if (totalPages < 6) {
+                        showToast(`আপনার PDF-এ মাত্র ${totalPages}টি পাতা আছে। কমপক্ষে ৬টি পাতা প্রয়োজন!`, 'error');
+                        els.loadingOverlay.classList.add('hidden');
+                        return;
+                    }
+
+                    const numSets = Math.floor(totalPages / 6);
+                    state.totalSets = numSets;
+
+                    // Clamp range values safely
+                    if (state.rangeStart < 1 || state.rangeStart > numSets) state.rangeStart = 1;
+                    if (state.rangeEnd < state.rangeStart || state.rangeEnd > numSets) state.rangeEnd = numSets;
+
+                    // Sync range inputs
+                    els.rangeStartInput.max = numSets;
+                    els.rangeEndInput.max = numSets;
+                    els.rangeStartInput.value = state.rangeStart;
+                    els.rangeEndInput.value = state.rangeEnd;
+
+                    // Determine which student indices (0-based) to generate
+                    let studentIndices = [];
+                    if (state.mode === 'bulk') {
+                        for (let i = state.rangeStart - 1; i <= state.rangeEnd - 1; i++) {
+                            studentIndices.push(i);
+                        }
+                    } else {
+                        const safeIdx = Math.min(Math.max(0, state.currentSetIndex), numSets - 1);
+                        state.currentSetIndex = safeIdx;
+                        studentIndices = [safeIdx];
+                    }
+
+                    const activeCount = studentIndices.length;
+                    if (state.mode === 'bulk' && state.currentSetIndex >= activeCount) {
+                        state.currentSetIndex = 0;
+                    }
+
+                    if (activeCount > 1) {
+                        els.progressWrap.classList.remove('hidden');
+                        els.progressBar.style.width = '0%';
+                        els.progressSubText.textContent = `0 / ${activeCount} জন`;
+                    } else {
+                        els.progressWrap.classList.add('hidden');
+                    }
+
+                    const outDoc = await PDFDocument.create();
+                    const serialFont = state.settings.showSerialBadge ? await outDoc.embedFont(StandardFonts.HelveticaBold) : null;
+                    const {
+                        orientation, splitMode, rotate46, fitMode, margin, gap,
+                        backOffsetX, backOffsetY, showGuides, showBorders,
+                        flipBack180, showSerialBadge, swapFront, swapBack, swap46
+                    } = state.settings;
+
+                    const isLandscape = orientation === 'landscape';
+                    const pageW = isLandscape ? A4_LONG : A4_SHORT;
+                    const pageH = isLandscape ? A4_SHORT : A4_LONG;
+                    const innerW = pageW - 2 * margin;
+                    const innerH = pageH - 2 * margin;
+
+                    const makeHalves = (ox = 0, oy = 0) => {
+                        if (isLandscape) {
+                            const halfW = (innerW - gap) / 2;
+                            return {
+                                halfA: { x: margin + ox, y: margin + oy, w: halfW, h: innerH },
+                                halfB: { x: margin + halfW + gap + ox, y: margin + oy, w: halfW, h: innerH },
+                            };
+                        } else {
+                            const halfH = (innerH - gap) / 2;
+                            return {
+                                halfA: { x: margin + ox, y: margin + halfH + gap + oy, w: innerW, h: halfH },
+                                halfB: { x: margin + ox, y: margin + oy, w: innerW, h: halfH },
+                            };
+                        }
+                    };
+
+                    const frontHalves = makeHalves(0, 0);
+                    const backHalves = makeHalves(backOffsetX, backOffsetY);
+
+                    for (let idx = 0; idx < activeCount; idx++) {
+                        if (genId !== currentGenId) return;
+
+                        const studentZeroIdx = studentIndices[idx];
+                        const studentNumber = studentZeroIdx + 1;
+                        const offset = studentZeroIdx * 6;
+                        // 0-based indices for pages 2, 3, 4, 5, 6 -> [1, 2, 3, 4, 5]
+                        const indices = [offset + 1, offset + 2, offset + 3, offset + 4, offset + 5];
+                        const [p2, p3, p4, p5, p6] = await outDoc.embedPdf(srcDoc, indices);
+
+                        // --- SIDE 1: FRONT (Page 2 & Page 5) ---
+                        const frontPage = outDoc.addPage([pageW, pageH]);
+                        const boxP2 = swapFront ? frontHalves.halfB : frontHalves.halfA;
+                        const boxP5 = swapFront ? frontHalves.halfA : frontHalves.halfB;
+
+                        const rotP2 = getAutoRotation(p2, boxP2, -90);
+                        const rotP5 = getAutoRotation(p5, boxP5, -90);
+                        drawPageInBox(frontPage, p2, boxP2, fitMode, rotP2);
+                        drawPageInBox(frontPage, p5, boxP5, fitMode, rotP5);
+
+                        if (showBorders) {
+                            drawOptionalBorder(frontPage, boxP2, rgb);
+                            drawOptionalBorder(frontPage, boxP5, rgb);
+                        }
+                        if (showGuides) {
+                            drawCenterFoldLine(frontPage, pageW, pageH, isLandscape, rgb);
+                        }
+                        if (showSerialBadge && serialFont) {
+                            frontPage.drawText(`#${studentNumber}`, {
+                                x: pageW - 28,
+                                y: 4,
+                                size: 8,
+                                font: serialFont,
+                                color: rgb(0.55, 0.58, 0.65),
+                            });
+                        }
+
+                        // --- SIDE 2: BACK (Half 1: Page 3, Half 2: Page 4 & Page 6) ---
+                        const backPage = outDoc.addPage([pageW, pageH]);
+                        const boxP3 = swapBack ? backHalves.halfB : backHalves.halfA;
+                        const boxP46Container = swapBack ? backHalves.halfA : backHalves.halfB;
+
+                        const rotP3 = getAutoRotation(p3, boxP3, -90);
+                        drawPageInBox(backPage, p3, boxP3, fitMode, rotP3);
+
+                        // Subdivide the second half for Page 4 and Page 6
+                        let slotFirst, slotSecond;
+                        if (splitMode === 'vertical') {
+                            const subH = (boxP46Container.h - gap) / 2;
+                            slotFirst = {
+                                x: boxP46Container.x,
+                                y: boxP46Container.y + subH + gap,
+                                w: boxP46Container.w,
+                                h: subH
+                            };
+                            slotSecond = {
+                                x: boxP46Container.x,
+                                y: boxP46Container.y,
+                                w: boxP46Container.w,
+                                h: subH
+                            };
+                        } else {
+                            const subW = (boxP46Container.w - gap) / 2;
+                            slotFirst = {
+                                x: boxP46Container.x,
+                                y: boxP46Container.y,
+                                w: subW,
+                                h: boxP46Container.h
+                            };
+                            slotSecond = {
+                                x: boxP46Container.x + subW + gap,
+                                y: boxP46Container.y,
+                                w: subW,
+                                h: boxP46Container.h
+                            };
+                        }
+
+                        const boxP4 = swap46 ? slotSecond : slotFirst;
+                        const boxP6 = swap46 ? slotFirst : slotSecond;
+
+                        const rotP4 = rotate46 === 'auto' ? getAutoRotation(p4, boxP4, 90) : Number(rotate46);
+                        const rotP6 = rotate46 === 'auto' ? getAutoRotation(p6, boxP6, 90) : Number(rotate46);
+
+                        drawPageInBox(backPage, p4, boxP4, fitMode, rotP4);
+                        drawPageInBox(backPage, p6, boxP6, fitMode, rotP6);
+
+                        if (showBorders) {
+                            drawOptionalBorder(backPage, boxP3, rgb);
+                            drawOptionalBorder(backPage, boxP4, rgb);
+                            drawOptionalBorder(backPage, boxP6, rgb);
+                        }
+                        if (showGuides) {
+                            drawCenterFoldLine(backPage, pageW, pageH, isLandscape, rgb);
+                        }
+                        if (flipBack180) {
+                            backPage.setRotation(degrees(180));
+                        }
+
+                        if (activeCount > 1 && (idx % 2 === 0 || idx === activeCount - 1)) {
+                            const pct = Math.round(((idx + 1) / activeCount) * 100);
+                            els.progressBar.style.width = `${pct}%`;
+                            els.progressSubText.textContent = `${idx + 1} / ${activeCount} জন (${pct}%)`;
+                            await new Promise(r => setTimeout(r, 0));
+                        }
+                    }
+
+                    if (genId !== currentGenId) return;
+
+                    state.outputBytes = await outDoc.save();
+
+                    els.downloadBtn.disabled = false;
+                    els.printBtn.disabled = false;
+                    els.emptyState.classList.add('hidden');
+                    els.sheetsContainer.classList.remove('hidden');
+
+                    if (state.mode === 'bulk') {
+                        els.bulkToolsPanel.classList.remove('hidden');
+                        els.bulkRangeSummary.textContent = `নির্বাচিত: ${activeCount} জন (${activeCount * 2} পাতা A4)`;
+                    } else {
+                        els.bulkToolsPanel.classList.add('hidden');
+                    }
+
+                    if (numSets > 1) {
+                        els.batchBar.classList.remove('hidden');
+                        els.totalSetsCount.textContent = numSets;
+                        els.singleModeHint.classList.toggle('hidden', state.mode === 'bulk');
+                    } else {
+                        els.batchBar.classList.add('hidden');
+                    }
+
+                    if (state.mode === 'bulk') {
+                        els.previewSubtitle.textContent = `বাল্ক প্রিন্ট রেডি: ${activeCount} জন ছাত্রছাত্রী • মোট ${activeCount * 2} পাতার A4 PDF`;
+                    } else {
+                        const currentNum = state.currentSetIndex + 1;
+                        els.previewSubtitle.textContent = `সিঙ্গেল মার্কশিট রেডি (ছাত্র #${currentNum}) • ২ পাতার A4 PDF`;
+                    }
+
+                    await renderCurrentSetPreview();
+                } catch (err) {
+                    console.error('PDF Generation Error:', err);
+                    showToast('PDF প্রসেস করতে সমস্যা হয়েছে। অনুগ্রহ করে সঠিক PDF ফাইল দিন।', 'error');
+                } finally {
+                    if (genId === currentGenId) {
+                        els.loadingOverlay.classList.add('hidden');
+                    }
+                }
+            }
+
+            /**
+             * Renders a single PDF page onto a responsive HTML5 canvas using PDF.js.
+             */
+            async function renderPdfPageToCanvas(pdf, pageNum, canvas) {
+                const page = await pdf.getPage(pageNum);
+                const viewport = page.getViewport({ scale: 1.8 });
+                const ctx = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                await page.render({ canvasContext: ctx, viewport }).promise;
+            }
+
+            /**
+             * Renders the current set's Front & Back A4 pages onto HTML5 canvases.
+             */
+            async function renderCurrentSetPreview() {
+                if (!state.outputBytes || !window.pdfjsLib) return;
+
+                try {
+                    const dataCopy = state.outputBytes.slice();
+                    const pdf = await pdfjsLib.getDocument({ data: dataCopy }).promise;
+
+                    const isBulk = state.mode === 'bulk';
+                    const totalVisible = isBulk ? (state.rangeEnd - state.rangeStart + 1) : state.totalSets;
+
+                    const frontPageNum = isBulk ? (state.currentSetIndex * 2 + 1) : 1;
+                    const backPageNum = isBulk ? (state.currentSetIndex * 2 + 2) : 2;
+                    const displayStudentNum = isBulk ? (state.rangeStart + state.currentSetIndex) : (state.currentSetIndex + 1);
+
+                    els.jumpSetInput.min = isBulk ? state.rangeStart : 1;
+                    els.jumpSetInput.max = isBulk ? state.rangeEnd : state.totalSets;
+                    els.jumpSetInput.value = displayStudentNum;
+                    els.currentSetTotalLabel.textContent = `/ ${isBulk ? state.rangeEnd : state.totalSets}`;
+
+                    els.prevSetBtn.disabled = state.currentSetIndex <= 0;
+                    els.nextSetBtn.disabled = state.currentSetIndex >= totalVisible - 1;
+
+                    await renderPdfPageToCanvas(pdf, frontPageNum, els.canvasFront);
+                    await renderPdfPageToCanvas(pdf, backPageNum, els.canvasBack);
+                } catch (err) {
+                    console.error('Preview Render Error:', err);
+                    showToast('প্রিভিউ দেখাতে সমস্যা হয়েছে, তবে আপনি PDF ডাউনলোড করতে পারবেন।', 'warning');
+                }
+            }
+
+            /**
+             * Handles loading one or multiple uploaded PDF files.
+             */
+            async function handleFilesSelect(fileList) {
+                const files = Array.from(fileList || []).filter(
+                    f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+                );
+
+                if (files.length === 0) {
+                    showToast('অনুগ্রহ করে শুধুমাত্র PDF ফাইল সিলেক্ট করুন।', 'error');
+                    return;
+                }
+
+                els.loadingOverlay.classList.remove('hidden');
+                els.loadingText.textContent = files.length > 1 ? `${files.length}টি PDF ফাইল একত্র করা হচ্ছে...` : 'PDF ফাইল লোড হচ্ছে...';
+                els.progressWrap.classList.add('hidden');
+
+                try {
+                    let bytes;
+                    let pageCount;
+                    let displayName;
+
+                    if (files.length === 1) {
+                        const arrayBuffer = await files[0].arrayBuffer();
+                        bytes = new Uint8Array(arrayBuffer);
+                        const tempDoc = await PDFLib.PDFDocument.load(bytes);
+                        pageCount = tempDoc.getPageCount();
+                        displayName = files[0].name;
+                    } else {
+                        const mergedDoc = await PDFLib.PDFDocument.create();
+                        for (const f of files) {
+                            const ab = await f.arrayBuffer();
+                            const doc = await PDFLib.PDFDocument.load(ab);
+                            const copied = await mergedDoc.copyPages(doc, doc.getPageIndices());
+                            copied.forEach(p => mergedDoc.addPage(p));
+                        }
+                        bytes = await mergedDoc.save();
+                        pageCount = mergedDoc.getPageCount();
+                        displayName = `${files.length}টি ফাইল একত্রিত (Bulk)`;
+                    }
+
+                    if (pageCount < 6) {
+                        showToast(`এই PDF-এ মাত্র ${pageCount}টি পাতা আছে। মার্কশিট তৈরির জন্য কমপক্ষে ৬টি পাতা প্রয়োজন।`, 'error');
+                        els.loadingOverlay.classList.add('hidden');
+                        return;
+                    }
+
+                    const sets = Math.floor(pageCount / 6);
+                    const remainder = pageCount % 6;
+
+                    state.sourceBytes = bytes;
+                    state.sourceFileName = displayName;
+                    state.sourcePageCount = pageCount;
+                    state.totalSets = sets;
+                    state.rangeStart = 1;
+                    state.rangeEnd = sets;
+                    state.currentSetIndex = 0;
+
+                    els.fileNameDisplay.textContent = displayName;
+                    els.fileMetaDisplay.textContent = `মোট ${pageCount} পাতা • ${sets} জন ছাত্রছাত্রী (${sets}টি A4 মার্কশিট)`;
+                    els.fileInfoBox.classList.remove('hidden');
+
+                    if (sets > 1 && state.mode === 'single') {
+                        showToast(`${sets} জন ছাত্রছাত্রীর PDF পাওয়া গেছে! স্বয়ংক্রিয়ভাবে বাল্ক প্রিন্ট মোড চালু হয়েছে।`, 'success');
+                        setAppMode('bulk');
+                        return; // setAppMode already triggers generateMarksheetPDF
+                    } else if (remainder > 0) {
+                        showToast(`মোট ${pageCount} পাতা পাওয়া গেছে। প্রথম ${sets * 6} পাতা দিয়ে ${sets}টি মার্কশিট তৈরি হচ্ছে।`, 'warning');
+                    } else {
+                        showToast('PDF সফলভাবে লোড হয়েছে! মার্কশিট তৈরি হচ্ছে...', 'success');
+                    }
+
+                    await generateMarksheetPDF();
+                } catch (err) {
+                    console.error('File Load Error:', err);
+                    showToast('PDF ফাইলটি পড়া যায়নি। এটি পাসওয়ার্ড-সুরক্ষিত বা নষ্ট হতে পারে।', 'error');
+                    els.loadingOverlay.classList.add('hidden');
+                }
+            }
+
+            /**
+             * Generates a realistic sample marksheet PDF right in the browser:
+             *  - Single Mode: 1 student (6 pages)
+             *  - Bulk Mode: 3 students (18 pages)
+             */
+            async function loadDemoPDF() {
+                try {
+                    els.loadingOverlay.classList.remove('hidden');
+                    els.loadingText.textContent = 'ডেমো PDF তৈরি হচ্ছে...';
+                    els.progressWrap.classList.add('hidden');
+
+                    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+                    const demoDoc = await PDFDocument.create();
+                    const fontBold = await demoDoc.embedFont(StandardFonts.HelveticaBold);
+                    const fontReg = await demoDoc.embedFont(StandardFonts.Helvetica);
+
+                    const studentCount = state.mode === 'bulk' ? 3 : 1;
+                    const demoStudents = ['ARJUN DAS (Roll 01)', 'PRIYA MONDAL (Roll 02)', 'ROHIT ROY (Roll 03)'];
+
+                    for (let st = 0; st < studentCount; st++) {
+                        const studentName = demoStudents[st];
+                        const pageSpecs = [
+                            { num: 1, title: 'PAGE 1 (SKIPPED)', subtitle: 'Cover / Instructions Page - Excluded', color: rgb(0.45, 0.48, 0.55), bg: rgb(0.96, 0.97, 0.98) },
+                            { num: 2, title: 'PAGE 2 - STUDENT PROFILE', subtitle: 'A4 FRONT SIDE (Left Half)', color: rgb(0.26, 0.22, 0.79), bg: rgb(0.94, 0.95, 1.0) },
+                            { num: 3, title: 'PAGE 3 - SUBJECT MARKS', subtitle: 'A4 BACK SIDE (Left Full Half)', color: rgb(0.02, 0.47, 0.34), bg: rgb(0.93, 0.99, 0.96) },
+                            { num: 4, title: 'PAGE 4 - CO-SCHOLASTIC', subtitle: 'A4 BACK SIDE (Right Top Quarter)', color: rgb(0.71, 0.33, 0.04), bg: rgb(1.0, 0.98, 0.92) },
+                            { num: 5, title: 'PAGE 5 - FINAL SUMMARY', subtitle: 'A4 FRONT SIDE (Right Half)', color: rgb(0.26, 0.22, 0.79), bg: rgb(0.94, 0.95, 1.0) },
+                            { num: 6, title: 'PAGE 6 - REMARKS & SIGN', subtitle: 'A4 BACK SIDE (Right Bottom Quarter)', color: rgb(0.71, 0.33, 0.04), bg: rgb(1.0, 0.98, 0.92) },
+                        ];
+
+                        for (const spec of pageSpecs) {
+                            const p = demoDoc.addPage([420, 595]);
+                            const { width, height } = p.getSize();
+
+                            p.drawRectangle({ x: 16, y: 16, width: width - 32, height: height - 32, color: spec.bg, borderColor: spec.color, borderWidth: 2.5 });
+                            p.drawRectangle({ x: 16, y: height - 96, width: width - 32, height: 80, color: spec.color });
+                            p.drawText(`STUDENT: ${studentName}`, { x: 34, y: height - 48, size: 13, font: fontBold, color: rgb(1, 1, 1) });
+                            p.drawText(spec.title, { x: 34, y: height - 74, size: 11, font: fontReg, color: rgb(0.92, 0.94, 1) });
+
+                            p.drawText(`PAGE ${spec.num}`, { x: 110, y: height / 2 + 20, size: 48, font: fontBold, color: spec.color });
+                            p.drawText(spec.subtitle, { x: 42, y: height / 2 - 20, size: 11, font: fontBold, color: rgb(0.25, 0.28, 0.34) });
+
+                            for (let i = 0; i < 6; i++) {
+                                const rowY = 200 - i * 24;
+                                p.drawLine({ start: { x: 40, y: rowY }, end: { x: width - 40, y: rowY }, thickness: 1, color: rgb(0.8, 0.82, 0.86) });
+                                p.drawText(`Subject ${i + 1} Marks ....................  ${82 + i + st}/100`, { x: 44, y: rowY + 6, size: 10, font: fontReg, color: rgb(0.35, 0.38, 0.45) });
+                            }
+                        }
+                    }
+
+                    const demoBytes = await demoDoc.save();
+                    state.sourceBytes = demoBytes;
+                    state.sourceFileName = studentCount > 1 ? 'Demo_Bulk_3Students_18Pages.pdf' : 'Demo_Single_6Pages.pdf';
+                    state.sourcePageCount = studentCount * 6;
+                    state.totalSets = studentCount;
+                    state.rangeStart = 1;
+                    state.rangeEnd = studentCount;
+                    state.currentSetIndex = 0;
+
+                    els.fileNameDisplay.textContent = state.sourceFileName;
+                    els.fileMetaDisplay.textContent = `মোট ${state.sourcePageCount} পাতা • ${studentCount} জন ছাত্রছাত্রী (ডেমো)`;
+                    els.fileInfoBox.classList.remove('hidden');
+
+                    showToast(
+                        studentCount > 1 ? 'বাল্ক ডেমো (৩ জন ছাত্রছাত্রী, ১৮ পাতা) তৈরি হয়েছে!' : 'সিঙ্গেল ডেমো (৬ পাতা) তৈরি হয়েছে!',
+                        'success'
+                    );
+                    await generateMarksheetPDF();
+                } catch (err) {
+                    console.error('Demo Error:', err);
+                    showToast('ডেমো PDF তৈরি করতে সমস্যা হয়েছে।', 'error');
+                    els.loadingOverlay.classList.add('hidden');
+                }
+            }
+
+            /**
+             * Helper to trigger a clean browser file download for any PDF byte array.
+             */
+            function triggerPdfDownload(bytes, filename, toastMessage) {
+                const blob = new Blob([bytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+                showToast(toastMessage, 'success');
+            }
+
+            /**
+             * Downloads the generated A4 marksheet PDF (Single or Full Bulk Duplex).
+             */
+            function downloadOutputPDF() {
+                if (!state.outputBytes) return;
+                const baseName = state.sourceFileName.replace(/\.pdf$/i, '') || 'marksheet';
+                const suffix = state.mode === 'bulk'
+                    ? `_Bulk_${state.rangeStart}_to_${state.rangeEnd}_A4.pdf`
+                    : `_Student${state.currentSetIndex + 1}_A4.pdf`;
+                triggerPdfDownload(state.outputBytes, `${baseName}${suffix}`, 'A4 মার্কশিট PDF ডাউনলোড শুরু হয়েছে!');
+            }
+
+            /**
+             * Extracts and downloads ONLY Front pages or ONLY Back pages (for single-sided school printers).
+             */
+            async function downloadSplitSidePDF(side) {
+                if (!state.outputBytes) return;
+                try {
+                    const { PDFDocument } = PDFLib;
+                    const fullDoc = await PDFDocument.load(state.outputBytes);
+                    const total = fullDoc.getPageCount();
+                    const indices = [];
+
+                    for (let i = 0; i < total; i++) {
+                        if (side === 'fronts' && i % 2 === 0) indices.push(i);
+                        if (side === 'backs' && i % 2 === 1) indices.push(i);
+                    }
+
+                    if (side === 'backs' && els.reverseBacksCheck.checked) {
+                        indices.reverse();
+                    }
+
+                    const splitDoc = await PDFDocument.create();
+                    const copied = await splitDoc.copyPages(fullDoc, indices);
+                    copied.forEach(p => splitDoc.addPage(p));
+                    const splitBytes = await splitDoc.save();
+
+                    const baseName = state.sourceFileName.replace(/\.pdf$/i, '') || 'marksheet';
+                    const label = side === 'fronts'
+                        ? `FRONTS_Only_${state.rangeStart}_to_${state.rangeEnd}.pdf`
+                        : `BACKS_Only_${state.rangeStart}_to_${state.rangeEnd}${els.reverseBacksCheck.checked ? '_REVERSED' : ''}.pdf`;
+
+                    triggerPdfDownload(
+                        splitBytes,
+                        `${baseName}_${label}`,
+                        side === 'fronts' ? 'সব ১ম পিঠের (All Fronts) PDF ডাউনলোড হয়েছে!' : 'সব উল্টো পিঠের (All Backs) PDF ডাউনলোড হয়েছে!'
+                    );
+                } catch (err) {
+                    console.error('Split Side Export Error:', err);
+                    showToast('আলাদা পিঠের PDF তৈরি করতে সমস্যা হয়েছে।', 'error');
+                }
+            }
+
+            /**
+             * Opens the generated PDF in a hidden iframe or new tab to trigger browser print dialog.
+             */
+            function printOutputPDF() {
+                if (!state.outputBytes) return;
+                try {
+                    const blob = new Blob([state.outputBytes], { type: 'application/pdf' });
+                    const url = URL.createObjectURL(blob);
+                    const iframe = document.createElement('iframe');
+                    iframe.style.display = 'none';
+                    iframe.src = url;
+                    document.body.appendChild(iframe);
+                    iframe.onload = () => {
+                        try {
+                            iframe.contentWindow.focus();
+                            iframe.contentWindow.print();
+                        } catch (e) {
+                            window.open(url, '_blank');
+                        }
+                        setTimeout(() => {
+                            iframe.remove();
+                            URL.revokeObjectURL(url);
+                        }, 60000);
+                    };
+                } catch (err) {
+                    console.error('Print Error:', err);
+                    showToast('সরাসরি প্রিন্ট চালু হয়নি—অনুগ্রহ করে PDF ডাউনলোড করে প্রিন্ট করুন।', 'warning');
+                }
+            }
+
+            // --- Bind Event Listeners Safely ---
+
+            // Mode Switcher Tabs
+            bindEvent(els.modeSingleBtn, 'click', () => setAppMode('single'));
+            bindEvent(els.modeBulkBtn, 'click', () => setAppMode('bulk'));
+
+            // Demo Button
+            bindEvent(els.demoBtn, 'click', loadDemoPDF);
+
+            // Help Modal
+            bindEvent(els.helpBtn, 'click', () => els.helpModal.classList.remove('hidden'));
+            bindEvent(els.closeHelpBtn, 'click', () => els.helpModal.classList.add('hidden'));
+            bindEvent(els.closeHelpBtnBottom, 'click', () => els.helpModal.classList.add('hidden'));
+            bindEvent(els.helpModal, 'click', (e) => {
+                if (e.target === els.helpModal) els.helpModal.classList.add('hidden');
+            });
+
+            // Quick 1-Click Presets & Reset
+            bindEvent(els.presetLandscapeBtn, 'click', () => {
+                Object.assign(state.settings, {
+                    orientation: 'landscape',
+                    splitMode: 'vertical',
+                    rotate46: 'auto',
+                    fitMode: 'contain',
+                    margin: 6,
+                    gap: 6,
+                    swap46: false,
+                });
+                syncSettingsUI();
+                generateMarksheetPDF();
+                showToast('আড়াআড়ি স্ট্যান্ডার্ড প্রিসেট প্রয়োগ হয়েছে!', 'info');
+            });
+
+            bindEvent(els.presetPortraitBtn, 'click', () => {
+                Object.assign(state.settings, {
+                    orientation: 'portrait',
+                    splitMode: 'horizontal',
+                    rotate46: 'auto',
+                    fitMode: 'contain',
+                    margin: 6,
+                    gap: 6,
+                    swap46: true,
+                });
+                syncSettingsUI();
+                generateMarksheetPDF();
+                showToast('লম্বালম্বি (৪ ও ৬ পাশাপাশি) প্রিসেট প্রয়োগ হয়েছে!', 'info');
+            });
+
+            bindEvent(els.resetSettingsBtn, 'click', () => {
+                Object.assign(state.settings, {
+                    orientation: 'landscape',
+                    splitMode: 'vertical',
+                    rotate46: 'auto',
+                    fitMode: 'contain',
+                    margin: 6,
+                    gap: 6,
+                    backOffsetX: 0,
+                    backOffsetY: 0,
+                    showGuides: true,
+                    showBorders: false,
+                    flipBack180: false,
+                    showSerialBadge: false,
+                    swapFront: false,
+                    swapBack: false,
+                    swap46: false,
+                });
+                syncSettingsUI();
+                generateMarksheetPDF();
+                showToast('সব সেটিংস রিসেট করা হয়েছে।', 'info');
+            });
+
+            // File Input & Drag-and-Drop
+            bindEvent(els.pdfInput, 'change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    handleFilesSelect(e.target.files);
+                }
+            });
+
+            ['dragenter', 'dragover'].forEach(evt => {
+                bindEvent(els.dropZone, evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    els.dropZone.classList.add('drop-zone-active');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evt => {
+                bindEvent(els.dropZone, evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    els.dropZone.classList.remove('drop-zone-active');
+                });
+            });
+
+            bindEvent(els.dropZone, 'drop', (e) => {
+                const files = e.dataTransfer?.files;
+                if (files && files.length > 0) {
+                    handleFilesSelect(files);
+                }
+            });
+
+            // Clear File
+            bindEvent(els.clearFileBtn, 'click', () => {
+                state.sourceBytes = null;
+                state.outputBytes = null;
+                state.sourceFileName = '';
+                state.sourcePageCount = 0;
+                state.totalSets = 0;
+                els.pdfInput.value = '';
+                els.fileInfoBox.classList.add('hidden');
+                els.batchBar.classList.add('hidden');
+                els.bulkToolsPanel.classList.add('hidden');
+                els.sheetsContainer.classList.add('hidden');
+                els.emptyState.classList.remove('hidden');
+                els.downloadBtn.disabled = true;
+                els.printBtn.disabled = true;
+                els.previewSubtitle.textContent = 'আপনার PDF আপলোড করলে এখানে লাইভ প্রিভিউ দেখা যাবে';
+            });
+
+            // Orientation Buttons
+            els.orientBtns.forEach(btn => {
+                bindEvent(btn, 'click', () => {
+                    state.settings.orientation = btn.dataset.orientation;
+                    syncSettingsUI();
+                    generateMarksheetPDF();
+                });
+            });
+
+            // Split Mode Buttons
+            els.splitBtns.forEach(btn => {
+                bindEvent(btn, 'click', () => {
+                    state.settings.splitMode = btn.dataset.split;
+                    syncSettingsUI();
+                    generateMarksheetPDF();
+                });
+            });
+
+            // Select Dropdowns
+            bindEvent(els.rotate46, 'change', () => {
+                state.settings.rotate46 = els.rotate46.value;
+                generateMarksheetPDF();
+            });
+            bindEvent(els.fitMode, 'change', () => {
+                state.settings.fitMode = els.fitMode.value;
+                generateMarksheetPDF();
+            });
+
+            // Margin, Gap & Back Alignment Offset Sliders (debounced)
+            let sliderTimer = null;
+            function onSliderChange() {
+                state.settings.margin = Number(els.marginSlider.value);
+                state.settings.gap = Number(els.gapSlider.value);
+                state.settings.backOffsetX = Number(els.offsetXSlider.value);
+                state.settings.backOffsetY = Number(els.offsetYSlider.value);
+                els.marginVal.textContent = `${state.settings.margin} pt`;
+                els.gapVal.textContent = `${state.settings.gap} pt`;
+                els.offsetXVal.textContent = `${state.settings.backOffsetX} pt`;
+                els.offsetYVal.textContent = `${state.settings.backOffsetY} pt`;
+                clearTimeout(sliderTimer);
+                sliderTimer = setTimeout(() => generateMarksheetPDF(), 220);
+            }
+            bindEvent(els.marginSlider, 'input', onSliderChange);
+            bindEvent(els.gapSlider, 'input', onSliderChange);
+            bindEvent(els.offsetXSlider, 'input', onSliderChange);
+            bindEvent(els.offsetYSlider, 'input', onSliderChange);
+
+            // Checkboxes
+            bindEvent(els.showGuides, 'change', () => {
+                state.settings.showGuides = els.showGuides.checked;
+                generateMarksheetPDF();
+            });
+            bindEvent(els.showBorders, 'change', () => {
+                state.settings.showBorders = els.showBorders.checked;
+                generateMarksheetPDF();
+            });
+            bindEvent(els.flipBack180, 'change', () => {
+                state.settings.flipBack180 = els.flipBack180.checked;
+                generateMarksheetPDF();
+            });
+            bindEvent(els.showSerialBadge, 'change', () => {
+                state.settings.showSerialBadge = els.showSerialBadge.checked;
+                generateMarksheetPDF();
+            });
+            bindEvent(els.swapFront, 'change', () => {
+                state.settings.swapFront = els.swapFront.checked;
+                updateSchematic();
+                generateMarksheetPDF();
+            });
+            bindEvent(els.swapBack, 'change', () => {
+                state.settings.swapBack = els.swapBack.checked;
+                updateSchematic();
+                generateMarksheetPDF();
+            });
+            bindEvent(els.swap46, 'change', () => {
+                state.settings.swap46 = els.swap46.checked;
+                updateSchematic();
+                generateMarksheetPDF();
+            });
+
+            // Bulk Student Range Apply
+            bindEvent(els.applyRangeBtn, 'click', () => {
+                const start = Math.max(1, Math.min(state.totalSets, Number(els.rangeStartInput.value) || 1));
+                const end = Math.max(start, Math.min(state.totalSets, Number(els.rangeEndInput.value) || state.totalSets));
+                state.rangeStart = start;
+                state.rangeEnd = end;
+                state.currentSetIndex = 0;
+                generateMarksheetPDF();
+                showToast(`${start} থেকে ${end} নং ছাত্রছাত্রীর বাল্ক PDF তৈরি হচ্ছে...`, 'info');
+            });
+
+            // Batch Navigation (Previous, Next, and Direct Jump)
+            bindEvent(els.prevSetBtn, 'click', () => {
+                if (state.currentSetIndex > 0) {
+                    state.currentSetIndex--;
+                    if (state.mode === 'single') {
+                        generateMarksheetPDF();
+                    } else {
+                        renderCurrentSetPreview();
+                    }
+                }
+            });
+            bindEvent(els.nextSetBtn, 'click', () => {
+                const maxVisible = state.mode === 'bulk' ? (state.rangeEnd - state.rangeStart + 1) : state.totalSets;
+                if (state.currentSetIndex < maxVisible - 1) {
+                    state.currentSetIndex++;
+                    if (state.mode === 'single') {
+                        generateMarksheetPDF();
+                    } else {
+                        renderCurrentSetPreview();
+                    }
+                }
+            });
+            bindEvent(els.jumpSetInput, 'change', () => {
+                const val = Number(els.jumpSetInput.value);
+                if (!val) return;
+                if (state.mode === 'bulk') {
+                    const clamped = Math.max(state.rangeStart, Math.min(state.rangeEnd, val));
+                    state.currentSetIndex = clamped - state.rangeStart;
+                    renderCurrentSetPreview();
+                } else {
+                    const clamped = Math.max(1, Math.min(state.totalSets, val));
+                    state.currentSetIndex = clamped - 1;
+                    generateMarksheetPDF();
+                }
+            });
+
+            // Download & Print
+            bindEvent(els.downloadBtn, 'click', downloadOutputPDF);
+            bindEvent(els.printBtn, 'click', printOutputPDF);
+            bindEvent(els.downloadFrontsBtn, 'click', () => downloadSplitSidePDF('fronts'));
+            bindEvent(els.downloadBacksBtn, 'click', () => downloadSplitSidePDF('backs'));
+
+            // Initialize schematic on load
+            updateSchematic();
+        });
+    </script>
+</body>
+</html>
