@@ -59,6 +59,6 @@ Page 1 (cover/instructions) is automatically skipped, and the remaining 5 pages 
 
 ## Copyright & Ownership
 
-**Copyright © 2026 \[Your Name\]. All Rights Reserved.**
+**Copyright © 2026 \Anurit. All Rights Reserved.**
 
 This tool is free for teachers to use online, but the source code, design, and files in this repository may not be copied, modified, republished, or redistributed without explicit permission from the owner.
