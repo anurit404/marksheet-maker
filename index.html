@@ -22,10 +22,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marksheet A4 PDF Maker — সিঙ্গেল ও বাল্ক মার্কশিট মেকার</title>
 
-    <!-- Google Fonts: Inter & Hind Siliguri for crisp Bengali + English typography -->
+    <!-- Google Fonts: Inter, Hind Siliguri & Montserrat for crisp Bengali + English + Brand typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -51,6 +51,141 @@
             border-radius: 0.75rem;
             background: #ffffff;
             box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        /* --- Isolated EduTools Bangla YouTube Banner Styles --- */
+        .etb-banner {
+            --etb-navy: #0A1E38;
+            --etb-cyan: #1CC8F2;
+            --etb-cobalt: #255FD1;
+            --etb-gold: #F5B335;
+            --etb-white: #FFFFFF;
+
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px 20px;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            padding: 16px 22px;
+            border-radius: 16px;
+            border: 1px solid rgba(28, 200, 242, 0.38);
+            background:
+                radial-gradient(circle at 16% 50%, rgba(37, 95, 209, 0.36), transparent 55%),
+                radial-gradient(circle at 88% 20%, rgba(28, 200, 242, 0.22), transparent 45%),
+                var(--etb-navy);
+            box-shadow: 0 10px 26px rgba(10, 30, 56, 0.22);
+            color: var(--etb-white);
+            box-sizing: border-box;
+        }
+
+        .etb-banner * {
+            box-sizing: border-box;
+        }
+
+        .etb-info {
+            flex: 1 1 300px;
+            min-width: 0;
+        }
+
+        .etb-badge {
+            display: inline-block;
+            margin-bottom: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(28, 200, 242, 0.14);
+            border: 1px solid rgba(28, 200, 242, 0.45);
+            color: var(--etb-cyan);
+            font-family: 'Montserrat', 'Inter', system-ui, sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .etb-title {
+            margin: 0 0 3px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.35;
+            color: var(--etb-white);
+        }
+
+        .etb-sub {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.45;
+            color: rgba(255, 255, 255, 0.84);
+        }
+
+        .etb-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .etb-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .etb-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+        }
+
+        .etb-btn-tutorial {
+            background: var(--etb-gold);
+            color: var(--etb-navy);
+            box-shadow: 0 4px 14px rgba(245, 179, 53, 0.32);
+        }
+
+        .etb-btn-subscribe {
+            background: linear-gradient(135deg, var(--etb-cobalt), #1644a3);
+            color: var(--etb-white);
+            border: 1px solid rgba(28, 200, 242, 0.6);
+            box-shadow: 0 4px 14px rgba(28, 200, 242, 0.22);
+        }
+
+        .etb-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 600px) {
+            .etb-banner {
+                padding: 14px 16px;
+                margin-bottom: 1.25rem;
+            }
+            .etb-actions {
+                width: 100%;
+            }
+            .etb-btn {
+                flex: 1 1 140px;
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+        }
+
+        /* Never show the promotional banner when printing directly from Chrome */
+        @media print {
+            .etb-banner {
+                display: none !important;
+            }
         }
     </style>
 </head>
@@ -126,6 +261,43 @@
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
 
+        <!-- EduTools Bangla YouTube Tutorial & Subscribe Banner (Hidden on Print) -->
+        <section class="etb-banner" aria-label="EduTools Bangla YouTube Tutorial and Channel">
+            <div class="etb-info">
+                <span class="etb-badge">EduTools Bangla • Official</span>
+                <h2 class="etb-title">১টি A4 পাতায় প্রিন্ট করার ২ মিনিটের বাংলা টিউটোরিয়াল</h2>
+                <p class="etb-sub">সঠিক Chrome প্রিন্ট সেটিংস দেখুন এবং শিক্ষকদের নতুন ফ্রি টুল পেতে সাবস্ক্রাইব করুন।</p>
+            </div>
+
+            <div class="etb-actions">
+                <a
+                    class="etb-btn etb-btn-tutorial"
+                    href="https://youtu.be/u_G564F32P8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onclick="if(typeof gtag==='function'){gtag('event','click_youtube_tutorial');}"
+                >
+                    <svg class="etb-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M8 5.14v14l11-7-11-7z" />
+                    </svg>
+                    টিউটোরিয়াল দেখুন
+                </a>
+
+                <a
+                    class="etb-btn etb-btn-subscribe"
+                    href="https://www.youtube.com/channel/UCEtpUCZaNPiYCOCS5AF9Ukg?sub_confirmation=1"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onclick="if(typeof gtag==='function'){gtag('event','click_youtube_subscribe');}"
+                >
+                    <svg class="etb-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+                    </svg>
+                    Subscribe করুন
+                </a>
+            </div>
+        </section>
+
         <!-- Mode Switcher: Single Marksheet vs Bulk Print -->
         <div class="mb-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button id="modeSingleBtn" type="button" class="mode-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3 rounded-xl border text-left transition cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-sm">
@@ -196,7 +368,7 @@
                 <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                     <h2 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
                         <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">২</span>
-                        পেজ লেআউট নকশা (১ম পাতা বাদ)
+                        <span id="schematicTitle">পেজ লেআউট নকশা (১ম পাতা বাদ)</span>
                     </h2>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
@@ -233,6 +405,17 @@
                         </div>
                     </div>
 
+                    <!-- Optional 4-Page Duplex Layout (OFF by default — only for teachers who need Pages 2&3 Front + 5&6 Back) -->
+                    <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200">
+                        <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                            <input id="custom2356Mode" type="checkbox" class="w-4 h-4 mt-0.5 rounded accent-indigo-600 shrink-0">
+                            <div class="min-w-0">
+                                <span class="block text-xs font-bold text-sky-950 leading-snug">কাস্টম ডুপ্লেক্স: পাতা ২ ও ৩ (সামনে) • পাতা ৫ ও ৬ (পেছনে)</span>
+                                <span class="block text-[11px] text-sky-700 mt-0.5 leading-snug">ঐচ্ছিক (ডিফল্ট বন্ধ) — প্রয়োজন হলে চালু করুন। এতে পাতা ১ ও ৪ বাদ যাবে।</span>
+                            </div>
+                        </label>
+                    </div>
+
                     <!-- Orientation -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">A4 কাগজের ধরন</label>
@@ -247,7 +430,7 @@
                     </div>
 
                     <!-- Page 4 & 6 Split Mode -->
-                    <div>
+                    <div id="split46Section" class="transition-opacity">
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">পাতা ৪ এবং ৬ কীভাবে বসবে?</label>
                         <div class="grid grid-cols-2 gap-2">
                             <button type="button" data-split="vertical" class="split-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">
@@ -260,7 +443,7 @@
                     </div>
 
                     <!-- Page 4 & 6 Rotation -->
-                    <div>
+                    <div id="rotate46Section" class="transition-opacity">
                         <label for="rotate46" class="block text-xs font-semibold text-slate-700 mb-1.5">পাতা ৪ ও ৬ ঘোরানো (Rotation)</label>
                         <select id="rotate46" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             <option value="auto">অটো-ফিট (স্বয়ংক্রিয় ৯০° — সেরা ফলাফল)</option>
@@ -341,13 +524,13 @@
                         </label>
                         <label class="flex items-center gap-2.5 cursor-pointer select-none">
                             <input id="swapFront" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-600">
-                            <span class="text-xs font-medium text-slate-700">১ম পিঠ অদলবদল করুন (পাতা ৫ ↔ পাতা ২)</span>
+                            <span id="swapFrontLabel" class="text-xs font-medium text-slate-700">১ম পিঠ অদলবদল করুন (পাতা ৫ ↔ পাতা ২)</span>
                         </label>
                         <label class="flex items-center gap-2.5 cursor-pointer select-none">
                             <input id="swapBack" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
-                            <span class="text-xs font-medium text-slate-700">উল্টো পিঠ অদলবদল করুন (পাতা ৪,৬ ↔ পাতা ৩)</span>
+                            <span id="swapBackLabel" class="text-xs font-medium text-slate-700">উল্টো পিঠ অদলবদল করুন (পাতা ৪,৬ ↔ পাতা ৩)</span>
                         </label>
-                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                        <label id="swap46Wrap" class="flex items-center gap-2.5 cursor-pointer select-none transition-opacity">
                             <input id="swap46" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
                             <span class="text-xs font-medium text-slate-700">পাতা ৪ ও ৬ অদলবদল করুন (পাতা ৪ ↔ পাতা ৬)</span>
                         </label>
@@ -471,7 +654,7 @@
                                 <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-900 bg-indigo-100 px-2.5 py-1 rounded-lg">
                                     A4 — ১ম পিঠ (Front Side)
                                 </span>
-                                <span class="text-xs font-medium text-slate-500">পাতা ২ এবং পাতা ৫</span>
+                                <span id="frontSidePagesLabel" class="text-xs font-medium text-slate-500">পাতা ২ এবং পাতা ৫</span>
                             </div>
                             <canvas id="canvasFront" class="sheet-canvas"></canvas>
                         </div>
@@ -482,7 +665,7 @@
                                 <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-lg">
                                     A4 — উল্টো পিঠ (Back Side)
                                 </span>
-                                <span class="text-xs font-medium text-slate-500">অর্ধেকে পাতা ৩ • বাকি অর্ধেকে পাতা ৪ ও ৬</span>
+                                <span id="backSidePagesLabel" class="text-xs font-medium text-slate-500">অর্ধেকে পাতা ৩ • বাকি অর্ধেকে পাতা ৪ ও ৬</span>
                             </div>
                             <canvas id="canvasBack" class="sheet-canvas"></canvas>
                         </div>
@@ -538,9 +721,10 @@
                     showBorders: false,       // subtle light border around placed pages
                     flipBack180: false,       // rotate entire back side 180 deg for duplex printers
                     showSerialBadge: false,   // subtle #1, #2 corner label for bulk sorting
-                    swapFront: true,          // swap page 2 & 5
-                    swapBack: false,          // swap page 3 & (4,6)
+                    swapFront: true,          // swap page 2 & 5 (or 2 & 3 in custom 4-page mode)
+                    swapBack: false,          // swap page 3 & (4,6) (or 5 & 6 in custom 4-page mode)
                     swap46: false,            // swap page 4 & 6
+                    custom2356Mode: false,    // optional 4-page duplex mode: Front = Pages 2 & 3, Back = Pages 5 & 6 (OFF by default)
                 }
             };
 
@@ -566,6 +750,9 @@
                 resetSettingsBtn: document.getElementById('resetSettingsBtn'),
                 presetLandscapeBtn: document.getElementById('presetLandscapeBtn'),
                 presetPortraitBtn: document.getElementById('presetPortraitBtn'),
+                custom2356Mode: document.getElementById('custom2356Mode'),
+                split46Section: document.getElementById('split46Section'),
+                rotate46Section: document.getElementById('rotate46Section'),
                 orientBtns: document.querySelectorAll('.orient-btn'),
                 splitBtns: document.querySelectorAll('.split-btn'),
                 rotate46: document.getElementById('rotate46'),
@@ -583,10 +770,16 @@
                 flipBack180: document.getElementById('flipBack180'),
                 showSerialBadge: document.getElementById('showSerialBadge'),
                 swapFront: document.getElementById('swapFront'),
+                swapFrontLabel: document.getElementById('swapFrontLabel'),
                 swapBack: document.getElementById('swapBack'),
+                swapBackLabel: document.getElementById('swapBackLabel'),
                 swap46: document.getElementById('swap46'),
+                swap46Wrap: document.getElementById('swap46Wrap'),
+                schematicTitle: document.getElementById('schematicTitle'),
                 schematicFront: document.getElementById('schematicFront'),
                 schematicBack: document.getElementById('schematicBack'),
+                frontSidePagesLabel: document.getElementById('frontSidePagesLabel'),
+                backSidePagesLabel: document.getElementById('backSidePagesLabel'),
                 previewSubtitle: document.getElementById('previewSubtitle'),
                 printBtn: document.getElementById('printBtn'),
                 downloadBtn: document.getElementById('downloadBtn'),
@@ -726,6 +919,28 @@
                 els.swapFront.checked = s.swapFront;
                 els.swapBack.checked = s.swapBack;
                 els.swap46.checked = s.swap46;
+                if (els.custom2356Mode) els.custom2356Mode.checked = s.custom2356Mode;
+
+                // Dim Page 4 & 6 sub-layout controls when optional 4-page duplex mode is active
+                const isCustom4 = s.custom2356Mode;
+                [els.split46Section, els.rotate46Section, els.swap46Wrap].forEach(el => {
+                    if (!el) return;
+                    el.classList.toggle('opacity-40', isCustom4);
+                    el.classList.toggle('pointer-events-none', isCustom4);
+                });
+
+                // Keep swap checkbox labels clear for the active layout mode
+                if (els.swapFrontLabel) {
+                    els.swapFrontLabel.textContent = isCustom4
+                        ? '১ম পিঠ অদলবদল করুন (পাতা ২ ↔ পাতা ৩)'
+                        : '১ম পিঠ অদলবদল করুন (পাতা ৫ ↔ পাতা ২)';
+                }
+                if (els.swapBackLabel) {
+                    els.swapBackLabel.textContent = isCustom4
+                        ? 'উল্টো পিঠ অদলবদল করুন (পাতা ৫ ↔ পাতা ৬)'
+                        : 'উল্টো পিঠ অদলবদল করুন (পাতা ৪,৬ ↔ পাতা ৩)';
+                }
+
                 updateSchematic();
             }
 
@@ -733,10 +948,40 @@
              * Updates the visual mini-schematic to reflect current layout settings.
              */
             function updateSchematic() {
-                const { orientation, splitMode, swapFront, swapBack, swap46 } = state.settings;
+                const { orientation, splitMode, swapFront, swapBack, swap46, custom2356Mode } = state.settings;
                 const isLand = orientation === 'landscape';
                 const aspectClass = isLand ? 'aspect-[1.414/1]' : 'aspect-[1/1.414]';
                 const dirClass = isLand ? 'flex-row' : 'flex-col';
+
+                if (custom2356Mode) {
+                    // Optional 4-page duplex mode: Front = Page 2 & 3, Back = Page 5 & 6
+                    const frontFirst = swapFront ? 'পাতা ৩' : 'পাতা ২';
+                    const frontSecond = swapFront ? 'পাতা ২' : 'পাতা ৩';
+                    const backFirst = swapBack ? 'পাতা ৬' : 'পাতা ৫';
+                    const backSecond = swapBack ? 'পাতা ৫' : 'পাতা ৬';
+
+                    if (els.schematicTitle) els.schematicTitle.textContent = 'পেজ লেআউট নকশা (পাতা ১ ও ৪ বাদ)';
+                    if (els.frontSidePagesLabel) els.frontSidePagesLabel.textContent = `${frontFirst} এবং ${frontSecond}`;
+                    if (els.backSidePagesLabel) els.backSidePagesLabel.textContent = `${backFirst} এবং ${backSecond}`;
+
+                    els.schematicFront.className = `${aspectClass} bg-slate-100 rounded-xl border border-slate-300 p-1.5 flex ${dirClass} gap-1`;
+                    els.schematicFront.innerHTML = `
+                        <div class="flex-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-800 text-[10px] font-bold flex items-center justify-center">${frontFirst}</div>
+                        <div class="flex-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-800 text-[10px] font-bold flex items-center justify-center">${frontSecond}</div>
+                    `;
+
+                    els.schematicBack.className = `${aspectClass} bg-slate-100 rounded-xl border border-slate-300 p-1.5 flex ${dirClass} gap-1`;
+                    els.schematicBack.innerHTML = `
+                        <div class="flex-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-bold flex items-center justify-center">${backFirst}</div>
+                        <div class="flex-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-bold flex items-center justify-center">${backSecond}</div>
+                    `;
+                    return;
+                }
+
+                // Default 5-page layout: Front = Page 5 & 2, Back = Page 3 + (Page 4 & 6)
+                if (els.schematicTitle) els.schematicTitle.textContent = 'পেজ লেআউট নকশা (১ম পাতা বাদ)';
+                if (els.frontSidePagesLabel) els.frontSidePagesLabel.textContent = 'পাতা ২ এবং পাতা ৫';
+                if (els.backSidePagesLabel) els.backSidePagesLabel.textContent = 'অর্ধেকে পাতা ৩ • বাকি অর্ধেকে পাতা ৪ ও ৬';
 
                 const frontFirst = swapFront ? 'পাতা ৫' : 'পাতা ২';
                 const frontSecond = swapFront ? 'পাতা ২' : 'পাতা ৫';
@@ -931,7 +1176,7 @@
                     const {
                         orientation, splitMode, rotate46, fitMode, margin, gap,
                         backOffsetX, backOffsetY, showGuides, showBorders,
-                        flipBack180, showSerialBadge, swapFront, swapBack, swap46
+                        flipBack180, showSerialBadge, swapFront, swapBack, swap46, custom2356Mode
                     } = state.settings;
 
                     const isLandscape = orientation === 'landscape';
@@ -965,96 +1210,149 @@
                         const studentZeroIdx = studentIndices[idx];
                         const studentNumber = studentZeroIdx + 1;
                         const offset = studentZeroIdx * 6;
-                        // 0-based indices for pages 2, 3, 4, 5, 6 -> [1, 2, 3, 4, 5]
-                        const indices = [offset + 1, offset + 2, offset + 3, offset + 4, offset + 5];
-                        const [p2, p3, p4, p5, p6] = await outDoc.embedPdf(srcDoc, indices);
 
-                        // --- SIDE 1: FRONT (Page 2 & Page 5) ---
-                        const frontPage = outDoc.addPage([pageW, pageH]);
-                        const boxP2 = swapFront ? frontHalves.halfB : frontHalves.halfA;
-                        const boxP5 = swapFront ? frontHalves.halfA : frontHalves.halfB;
+                        if (custom2356Mode) {
+                            // --- OPTIONAL 4-PAGE DUPLEX MODE: Front = Page 2 & 3, Back = Page 5 & 6 ---
+                            // 0-based indices for pages 2, 3, 5, 6 -> [1, 2, 4, 5]
+                            const indices4 = [offset + 1, offset + 2, offset + 4, offset + 5];
+                            const [p2, p3, p5, p6] = await outDoc.embedPdf(srcDoc, indices4);
 
-                        const rotP2 = getAutoRotation(p2, boxP2, -90);
-                        const rotP5 = getAutoRotation(p5, boxP5, -90);
-                        drawPageInBox(frontPage, p2, boxP2, fitMode, rotP2);
-                        drawPageInBox(frontPage, p5, boxP5, fitMode, rotP5);
+                            // SIDE 1: FRONT (Page 2 & Page 3)
+                            const frontPage = outDoc.addPage([pageW, pageH]);
+                            const boxP2 = swapFront ? frontHalves.halfB : frontHalves.halfA;
+                            const boxP3 = swapFront ? frontHalves.halfA : frontHalves.halfB;
 
-                        if (showBorders) {
-                            drawOptionalBorder(frontPage, boxP2, rgb);
-                            drawOptionalBorder(frontPage, boxP5, rgb);
-                        }
-                        if (showGuides) {
-                            drawCenterFoldLine(frontPage, pageW, pageH, isLandscape, rgb);
-                        }
-                        if (showSerialBadge && serialFont) {
-                            frontPage.drawText(`#${studentNumber}`, {
-                                x: pageW - 28,
-                                y: 4,
-                                size: 8,
-                                font: serialFont,
-                                color: rgb(0.55, 0.58, 0.65),
-                            });
-                        }
+                            drawPageInBox(frontPage, p2, boxP2, fitMode, getAutoRotation(p2, boxP2, -90));
+                            drawPageInBox(frontPage, p3, boxP3, fitMode, getAutoRotation(p3, boxP3, -90));
 
-                        // --- SIDE 2: BACK (Half 1: Page 3, Half 2: Page 4 & Page 6) ---
-                        const backPage = outDoc.addPage([pageW, pageH]);
-                        const boxP3 = swapBack ? backHalves.halfB : backHalves.halfA;
-                        const boxP46Container = swapBack ? backHalves.halfA : backHalves.halfB;
+                            if (showBorders) {
+                                drawOptionalBorder(frontPage, boxP2, rgb);
+                                drawOptionalBorder(frontPage, boxP3, rgb);
+                            }
+                            if (showGuides) {
+                                drawCenterFoldLine(frontPage, pageW, pageH, isLandscape, rgb);
+                            }
+                            if (showSerialBadge && serialFont) {
+                                frontPage.drawText(`#${studentNumber}`, {
+                                    x: pageW - 28,
+                                    y: 4,
+                                    size: 8,
+                                    font: serialFont,
+                                    color: rgb(0.55, 0.58, 0.65),
+                                });
+                            }
 
-                        const rotP3 = getAutoRotation(p3, boxP3, -90);
-                        drawPageInBox(backPage, p3, boxP3, fitMode, rotP3);
+                            // SIDE 2: BACK (Page 5 & Page 6)
+                            const backPage = outDoc.addPage([pageW, pageH]);
+                            const boxP5 = swapBack ? backHalves.halfB : backHalves.halfA;
+                            const boxP6 = swapBack ? backHalves.halfA : backHalves.halfB;
 
-                        // Subdivide the second half for Page 4 and Page 6
-                        let slotFirst, slotSecond;
-                        if (splitMode === 'vertical') {
-                            const subH = (boxP46Container.h - gap) / 2;
-                            slotFirst = {
-                                x: boxP46Container.x,
-                                y: boxP46Container.y + subH + gap,
-                                w: boxP46Container.w,
-                                h: subH
-                            };
-                            slotSecond = {
-                                x: boxP46Container.x,
-                                y: boxP46Container.y,
-                                w: boxP46Container.w,
-                                h: subH
-                            };
+                            drawPageInBox(backPage, p5, boxP5, fitMode, getAutoRotation(p5, boxP5, -90));
+                            drawPageInBox(backPage, p6, boxP6, fitMode, getAutoRotation(p6, boxP6, -90));
+
+                            if (showBorders) {
+                                drawOptionalBorder(backPage, boxP5, rgb);
+                                drawOptionalBorder(backPage, boxP6, rgb);
+                            }
+                            if (showGuides) {
+                                drawCenterFoldLine(backPage, pageW, pageH, isLandscape, rgb);
+                            }
+                            if (flipBack180) {
+                                backPage.setRotation(degrees(180));
+                            }
                         } else {
-                            const subW = (boxP46Container.w - gap) / 2;
-                            slotFirst = {
-                                x: boxP46Container.x,
-                                y: boxP46Container.y,
-                                w: subW,
-                                h: boxP46Container.h
-                            };
-                            slotSecond = {
-                                x: boxP46Container.x + subW + gap,
-                                y: boxP46Container.y,
-                                w: subW,
-                                h: boxP46Container.h
-                            };
-                        }
+                            // --- DEFAULT 5-PAGE LAYOUT: Front = Page 2 & 5, Back = Page 3 + (Page 4 & 6) ---
+                            // 0-based indices for pages 2, 3, 4, 5, 6 -> [1, 2, 3, 4, 5]
+                            const indices = [offset + 1, offset + 2, offset + 3, offset + 4, offset + 5];
+                            const [p2, p3, p4, p5, p6] = await outDoc.embedPdf(srcDoc, indices);
 
-                        const boxP4 = swap46 ? slotSecond : slotFirst;
-                        const boxP6 = swap46 ? slotFirst : slotSecond;
+                            // --- SIDE 1: FRONT (Page 2 & Page 5) ---
+                            const frontPage = outDoc.addPage([pageW, pageH]);
+                            const boxP2 = swapFront ? frontHalves.halfB : frontHalves.halfA;
+                            const boxP5 = swapFront ? frontHalves.halfA : frontHalves.halfB;
 
-                        const rotP4 = rotate46 === 'auto' ? getAutoRotation(p4, boxP4, 90) : Number(rotate46);
-                        const rotP6 = rotate46 === 'auto' ? getAutoRotation(p6, boxP6, 90) : Number(rotate46);
+                            const rotP2 = getAutoRotation(p2, boxP2, -90);
+                            const rotP5 = getAutoRotation(p5, boxP5, -90);
+                            drawPageInBox(frontPage, p2, boxP2, fitMode, rotP2);
+                            drawPageInBox(frontPage, p5, boxP5, fitMode, rotP5);
 
-                        drawPageInBox(backPage, p4, boxP4, fitMode, rotP4);
-                        drawPageInBox(backPage, p6, boxP6, fitMode, rotP6);
+                            if (showBorders) {
+                                drawOptionalBorder(frontPage, boxP2, rgb);
+                                drawOptionalBorder(frontPage, boxP5, rgb);
+                            }
+                            if (showGuides) {
+                                drawCenterFoldLine(frontPage, pageW, pageH, isLandscape, rgb);
+                            }
+                            if (showSerialBadge && serialFont) {
+                                frontPage.drawText(`#${studentNumber}`, {
+                                    x: pageW - 28,
+                                    y: 4,
+                                    size: 8,
+                                    font: serialFont,
+                                    color: rgb(0.55, 0.58, 0.65),
+                                });
+                            }
 
-                        if (showBorders) {
-                            drawOptionalBorder(backPage, boxP3, rgb);
-                            drawOptionalBorder(backPage, boxP4, rgb);
-                            drawOptionalBorder(backPage, boxP6, rgb);
-                        }
-                        if (showGuides) {
-                            drawCenterFoldLine(backPage, pageW, pageH, isLandscape, rgb);
-                        }
-                        if (flipBack180) {
-                            backPage.setRotation(degrees(180));
+                            // --- SIDE 2: BACK (Half 1: Page 3, Half 2: Page 4 & Page 6) ---
+                            const backPage = outDoc.addPage([pageW, pageH]);
+                            const boxP3 = swapBack ? backHalves.halfB : backHalves.halfA;
+                            const boxP46Container = swapBack ? backHalves.halfA : backHalves.halfB;
+
+                            const rotP3 = getAutoRotation(p3, boxP3, -90);
+                            drawPageInBox(backPage, p3, boxP3, fitMode, rotP3);
+
+                            // Subdivide the second half for Page 4 and Page 6
+                            let slotFirst, slotSecond;
+                            if (splitMode === 'vertical') {
+                                const subH = (boxP46Container.h - gap) / 2;
+                                slotFirst = {
+                                    x: boxP46Container.x,
+                                    y: boxP46Container.y + subH + gap,
+                                    w: boxP46Container.w,
+                                    h: subH
+                                };
+                                slotSecond = {
+                                    x: boxP46Container.x,
+                                    y: boxP46Container.y,
+                                    w: boxP46Container.w,
+                                    h: subH
+                                };
+                            } else {
+                                const subW = (boxP46Container.w - gap) / 2;
+                                slotFirst = {
+                                    x: boxP46Container.x,
+                                    y: boxP46Container.y,
+                                    w: subW,
+                                    h: boxP46Container.h
+                                };
+                                slotSecond = {
+                                    x: boxP46Container.x + subW + gap,
+                                    y: boxP46Container.y,
+                                    w: subW,
+                                    h: boxP46Container.h
+                                };
+                            }
+
+                            const boxP4 = swap46 ? slotSecond : slotFirst;
+                            const boxP6 = swap46 ? slotFirst : slotSecond;
+
+                            const rotP4 = rotate46 === 'auto' ? getAutoRotation(p4, boxP4, 90) : Number(rotate46);
+                            const rotP6 = rotate46 === 'auto' ? getAutoRotation(p6, boxP6, 90) : Number(rotate46);
+
+                            drawPageInBox(backPage, p4, boxP4, fitMode, rotP4);
+                            drawPageInBox(backPage, p6, boxP6, fitMode, rotP6);
+
+                            if (showBorders) {
+                                drawOptionalBorder(backPage, boxP3, rgb);
+                                drawOptionalBorder(backPage, boxP4, rgb);
+                                drawOptionalBorder(backPage, boxP6, rgb);
+                            }
+                            if (showGuides) {
+                                drawCenterFoldLine(backPage, pageW, pageH, isLandscape, rgb);
+                            }
+                            if (flipBack180) {
+                                backPage.setRotation(degrees(180));
+                            }
                         }
 
                         if (activeCount > 1 && (idx % 2 === 0 || idx === activeCount - 1)) {
@@ -1331,9 +1629,10 @@
             function downloadOutputPDF() {
                 if (!state.outputBytes) return;
                 const baseName = state.sourceFileName.replace(/\.pdf$/i, '') || 'marksheet';
+                const modeTag = state.settings.custom2356Mode ? '_P23_P56' : '';
                 const suffix = state.mode === 'bulk'
-                    ? `_Bulk_${state.rangeStart}_to_${state.rangeEnd}_A4.pdf`
-                    : `_Student${state.currentSetIndex + 1}_A4.pdf`;
+                    ? `_Bulk_${state.rangeStart}_to_${state.rangeEnd}${modeTag}_A4.pdf`
+                    : `_Student${state.currentSetIndex + 1}${modeTag}_A4.pdf`;
                 triggerPdfDownload(state.outputBytes, `${baseName}${suffix}`, 'A4 মার্কশিট PDF ডাউনলোড শুরু হয়েছে!');
             }
 
@@ -1434,7 +1733,7 @@
                     fitMode: 'contain',
                     margin: 6,
                     gap: 6,
-                    swapFront: true,
+                    swapFront: state.settings.custom2356Mode ? false : true,
                     swap46: false,
                 });
                 syncSettingsUI();
@@ -1474,10 +1773,30 @@
                     swapFront: true,
                     swapBack: false,
                     swap46: false,
+                    custom2356Mode: false,
                 });
                 syncSettingsUI();
                 generateMarksheetPDF();
                 showToast('সব সেটিংস রিসেট করা হয়েছে।', 'info');
+            });
+
+            // Optional 4-Page Duplex Mode Toggle (Pages 2 & 3 on Front, Pages 5 & 6 on Back)
+            bindEvent(els.custom2356Mode, 'change', () => {
+                const enabled = els.custom2356Mode.checked;
+                state.settings.custom2356Mode = enabled;
+                if (enabled) {
+                    // Start cleanly with Page 2 | Page 3 on Front and Page 5 | Page 6 on Back
+                    state.settings.swapFront = false;
+                    state.settings.swapBack = false;
+                    showToast('কাস্টম ডুপ্লেক্স চালু: ১ম পিঠে পাতা ২ ও ৩, উল্টো পিঠে পাতা ৫ ও ৬।', 'info');
+                } else {
+                    // Restore standard default (Page 5 | Page 2 on Front, Page 3 + 4,6 on Back)
+                    state.settings.swapFront = true;
+                    state.settings.swapBack = false;
+                    showToast('স্ট্যান্ডার্ড ৫-পাতা মার্কশিট লেআউট চালু হয়েছে।', 'info');
+                }
+                syncSettingsUI();
+                generateMarksheetPDF();
             });
 
             // File Input & Drag-and-Drop
