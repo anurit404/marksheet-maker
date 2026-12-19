@@ -22,10 +22,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marksheet A4 PDF Maker — সিঙ্গেল ও বাল্ক মার্কশিট মেকার</title>
 
-    <!-- Google Fonts: Inter, Hind Siliguri & Montserrat for crisp Bengali + English + Brand typography -->
+    <!-- Google Fonts: Hind Siliguri, Inter, Montserrat & Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -53,7 +53,7 @@
             box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.08);
         }
 
-        /* --- Isolated EduTools Bangla YouTube Banner Styles --- */
+        /* EduTools Bangla Official YouTube Banner */
         .etb-banner {
             --etb-navy: #0A1E38;
             --etb-cyan: #1CC8F2;
@@ -68,29 +68,25 @@
             align-items: center;
             justify-content: space-between;
             gap: 14px 20px;
-            width: 100%;
-            margin-bottom: 1.5rem;
             padding: 16px 22px;
             border-radius: 16px;
             border: 1px solid rgba(28, 200, 242, 0.38);
             background:
-                radial-gradient(circle at 16% 50%, rgba(37, 95, 209, 0.36), transparent 55%),
+                radial-gradient(circle at 18% 50%, rgba(37, 95, 209, 0.36), transparent 55%),
                 radial-gradient(circle at 88% 20%, rgba(28, 200, 242, 0.22), transparent 45%),
                 var(--etb-navy);
             box-shadow: 0 10px 26px rgba(10, 30, 56, 0.22);
             color: var(--etb-white);
+            font-family: 'Hind Siliguri', 'Poppins', system-ui, -apple-system, sans-serif;
             box-sizing: border-box;
         }
-
         .etb-banner * {
             box-sizing: border-box;
         }
-
         .etb-info {
-            flex: 1 1 300px;
+            flex: 1 1 280px;
             min-width: 0;
         }
-
         .etb-badge {
             display: inline-block;
             margin-bottom: 6px;
@@ -99,13 +95,12 @@
             background: rgba(28, 200, 242, 0.14);
             border: 1px solid rgba(28, 200, 242, 0.45);
             color: var(--etb-cyan);
-            font-family: 'Montserrat', 'Inter', system-ui, sans-serif;
+            font-family: 'Montserrat', system-ui, sans-serif;
             font-size: 11px;
             font-weight: 800;
             letter-spacing: 0.06em;
             text-transform: uppercase;
         }
-
         .etb-title {
             margin: 0 0 3px;
             font-size: 16px;
@@ -113,63 +108,54 @@
             line-height: 1.35;
             color: var(--etb-white);
         }
-
         .etb-sub {
             margin: 0;
             font-size: 13px;
             line-height: 1.45;
             color: rgba(255, 255, 255, 0.84);
         }
-
         .etb-actions {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 10px;
         }
-
         .etb-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
             padding: 10px 16px;
-            border-radius: 12px;
+            border-radius: 10px;
             font-size: 13.5px;
             font-weight: 700;
             text-decoration: none;
             white-space: nowrap;
             transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
         }
-
         .etb-btn:hover {
             transform: translateY(-1px);
             filter: brightness(1.06);
         }
-
         .etb-btn-tutorial {
             background: var(--etb-gold);
             color: var(--etb-navy);
             box-shadow: 0 4px 14px rgba(245, 179, 53, 0.32);
         }
-
         .etb-btn-subscribe {
             background: linear-gradient(135deg, var(--etb-cobalt), #1644a3);
             color: var(--etb-white);
             border: 1px solid rgba(28, 200, 242, 0.6);
             box-shadow: 0 4px 14px rgba(28, 200, 242, 0.22);
         }
-
         .etb-icon {
             width: 16px;
             height: 16px;
             flex-shrink: 0;
         }
-
         @media (max-width: 600px) {
             .etb-banner {
                 padding: 14px 16px;
-                margin-bottom: 1.25rem;
             }
             .etb-actions {
                 width: 100%;
@@ -181,9 +167,11 @@
             }
         }
 
-        /* Never show the promotional banner when printing directly from Chrome */
+        /* Never show promotional, browser-warning, or UI helper banners when printing directly from Chrome */
         @media print {
-            .etb-banner {
+            .etb-banner,
+            #inAppWarningBanner,
+            .no-print {
                 display: none !important;
             }
         }
@@ -191,8 +179,34 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- Toast Notification Container (No alert() used) -->
+    <!-- Toast Notification Container (No alert() or confirm() used) -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- Auto-Detected Facebook / Instagram In-App Browser Warning Banner (Hidden on normal Chrome/Safari/PC) -->
+    <div id="inAppWarningBanner" class="hidden bg-amber-50 border-b-2 border-amber-300 text-amber-950 px-4 py-3.5 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5 flex-1 min-w-[240px]">
+                <span class="text-lg leading-none shrink-0 mt-0.5">⚠️</span>
+                <div class="text-xs sm:text-sm leading-snug">
+                    <p class="font-bold text-amber-950">আপনি Facebook / অ্যাপের ভেতরের ব্রাউজার থেকে খুলেছেন — এখানে PDF ডাউনলোড সেভ হয় না!</p>
+                    <p class="text-amber-900 mt-0.5">সঠিক ডাউনলোডের জন্য উপরে ডানদিকের ৩টি ডট (<strong>⋮</strong>) মেনু থেকে <strong>"Open in Chrome"</strong> করুন, অথবা নিচের বাটনে ট্যাপ করুন:</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button id="openChromeBtn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer shadow-sm">
+                    Chrome-এ খুলুন
+                </button>
+                <button id="copyUrlBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-white hover:bg-amber-600 transition cursor-pointer shadow-sm">
+                    লিঙ্ক কপি করুন
+                </button>
+                <button id="dismissInAppBtn" type="button" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-200/70 transition cursor-pointer" aria-label="বন্ধ করুন">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Print & Usage Help Modal -->
     <div id="helpModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -259,10 +273,10 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-7">
 
-        <!-- EduTools Bangla YouTube Tutorial & Subscribe Banner (Hidden on Print) -->
-        <section class="etb-banner" aria-label="EduTools Bangla YouTube Tutorial and Channel">
+        <!-- EduTools Bangla YouTube Tutorial & Subscribe Banner -->
+        <section class="etb-banner mb-5" aria-label="EduTools Bangla YouTube Tutorial and Channel">
             <div class="etb-info">
                 <span class="etb-badge">EduTools Bangla • Official</span>
                 <h2 class="etb-title">১টি A4 পাতায় প্রিন্ট করার ২ মিনিটের বাংলা টিউটোরিয়াল</h2>
@@ -405,13 +419,17 @@
                         </div>
                     </div>
 
-                    <!-- Optional 4-Page Duplex Layout (OFF by default — only for teachers who need Pages 2&3 Front + 5&6 Back) -->
+                    <!-- Optional Custom 4-Page Duplex Mode (OFF by default) -->
                     <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200">
                         <label class="flex items-start gap-2.5 cursor-pointer select-none">
-                            <input id="custom2356Mode" type="checkbox" class="w-4 h-4 mt-0.5 rounded accent-indigo-600 shrink-0">
-                            <div class="min-w-0">
-                                <span class="block text-xs font-bold text-sky-950 leading-snug">কাস্টম ডুপ্লেক্স: পাতা ২ ও ৩ (সামনে) • পাতা ৫ ও ৬ (পেছনে)</span>
-                                <span class="block text-[11px] text-sky-700 mt-0.5 leading-snug">ঐচ্ছিক (ডিফল্ট বন্ধ) — প্রয়োজন হলে চালু করুন। এতে পাতা ১ ও ৪ বাদ যাবে।</span>
+                            <input id="custom2356Mode" type="checkbox" class="w-4 h-4 mt-0.5 rounded accent-sky-600 shrink-0">
+                            <div>
+                                <span class="block text-xs font-bold text-sky-950 leading-snug">
+                                    কাস্টম ডুপ্লেক্স: পাতা ২ ও ৩ (সামনে) • পাতা ৫ ও ৬ (পেছনে)
+                                </span>
+                                <span class="block text-[11px] text-sky-800 mt-0.5 leading-snug">
+                                    ঐচ্ছিক (Optional) — যাদের ডুপ্লেক্স প্রিন্টারে ১ম পিঠে পাতা ২ ও ৩ এবং উল্টো পিঠে পাতা ৫ ও ৬ দরকার (পাতা ১ ও ৪ বাদে), তারা এটি চালু করুন।
+                                </span>
                             </div>
                         </label>
                     </div>
@@ -429,28 +447,31 @@
                         </div>
                     </div>
 
-                    <!-- Page 4 & 6 Split Mode -->
-                    <div id="split46Section" class="transition-opacity">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">পাতা ৪ এবং ৬ কীভাবে বসবে?</label>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button type="button" data-split="vertical" class="split-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">
-                                ৪ উপরে, ৬ নিচে
-                            </button>
-                            <button type="button" data-split="horizontal" class="split-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
-                                ৪ বামে, ৬ ডানে
-                            </button>
+                    <!-- Page 4 & 6 Controls (Dimmed automatically when Optional 2&3/5&6 Mode is ON) -->
+                    <div id="p46ControlsWrapper" class="space-y-4 transition-opacity">
+                        <!-- Page 4 & 6 Split Mode -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">পাতা ৪ এবং ৬ কীভাবে বসবে?</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" data-split="vertical" class="split-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">
+                                    ৪ উপরে, ৬ নিচে
+                                </button>
+                                <button type="button" data-split="horizontal" class="split-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+                                    ৪ বামে, ৬ ডানে
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- Page 4 & 6 Rotation -->
-                    <div id="rotate46Section" class="transition-opacity">
-                        <label for="rotate46" class="block text-xs font-semibold text-slate-700 mb-1.5">পাতা ৪ ও ৬ ঘোরানো (Rotation)</label>
-                        <select id="rotate46" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="auto">অটো-ফিট (স্বয়ংক্রিয় ৯০° — সেরা ফলাফল)</option>
-                            <option value="90">৯০° বামে ঘোরান (+90°)</option>
-                            <option value="-90" selected>৯০° ডানে ঘোরান (-90°)</option>
-                            <option value="0">ঘোরাবেন না (0°)</option>
-                        </select>
+                        <!-- Page 4 & 6 Rotation -->
+                        <div>
+                            <label for="rotate46" class="block text-xs font-semibold text-slate-700 mb-1.5">পাতা ৪ ও ৬ ঘোরানো (Rotation)</label>
+                            <select id="rotate46" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="auto">অটো-ফিট (স্বয়ংক্রিয় ৯০° — সেরা ফলাফল)</option>
+                                <option value="90">৯০° বামে ঘোরান (+90°)</option>
+                                <option value="-90" selected>৯০° ডানে ঘোরান (-90°)</option>
+                                <option value="0">ঘোরাবেন না (0°)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <!-- Fit Mode -->
@@ -530,7 +551,7 @@
                             <input id="swapBack" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
                             <span id="swapBackLabel" class="text-xs font-medium text-slate-700">উল্টো পিঠ অদলবদল করুন (পাতা ৪,৬ ↔ পাতা ৩)</span>
                         </label>
-                        <label id="swap46Wrap" class="flex items-center gap-2.5 cursor-pointer select-none transition-opacity">
+                        <label id="swap46LabelWrapper" class="flex items-center gap-2.5 cursor-pointer select-none transition-opacity">
                             <input id="swap46" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
                             <span class="text-xs font-medium text-slate-700">পাতা ৪ ও ৬ অদলবদল করুন (পাতা ৪ ↔ পাতা ৬)</span>
                         </label>
@@ -578,7 +599,7 @@
                             <span id="bulkRangeSummary" class="text-xs font-semibold text-indigo-700"></span>
                         </div>
 
-                        <!-- Manual Duplex Download Options for Single-Sided Printers -->
+                        <!-- Manual Duplex & 1-Sheet Test Print Options -->
                         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-emerald-900">সাধারণ প্রিন্টারের জন্য (ম্যানুয়াল ডুপ্লেক্স — আলাদা ১ম ও উল্টো পিঠ):</span>
@@ -595,6 +616,10 @@
                                 <button id="downloadBacksBtn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                                     <span>২. শুধু উল্টো পিঠ ডাউনলোড (All Backs)</span>
+                                </button>
+                                <button id="downloadTestBtn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-300 text-amber-900 hover:bg-amber-100 transition cursor-pointer" title="পুরো ক্লাস প্রিন্ট করার আগে মাত্র ১টি কাগজ টেস্ট প্রিন্ট করুন">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <span>টেস্ট প্রিন্ট (শুধু ১ম ছাত্র)</span>
                                 </button>
                             </div>
                         </div>
@@ -648,6 +673,12 @@
 
                     <!-- Rendered A4 Sheets Container -->
                     <div id="sheetsContainer" class="hidden w-full space-y-6">
+                        <!-- Dynamic Chrome Print Tip (Auto-updates for Landscape vs Portrait) -->
+                        <div class="no-print flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/90 border border-slate-300/80 text-xs text-slate-700 shadow-sm">
+                            <span class="shrink-0 text-indigo-600 font-bold">🖨️ প্রিন্ট টিপস:</span>
+                            <span id="dynamicPrintTip" class="leading-snug">Chrome প্রিন্টে <strong>Paper Size: A4</strong> ও ডুপ্লেক্স প্রিন্টারে <strong>Flip on Short Edge</strong> সিলেক্ট করুন।</span>
+                        </div>
+
                         <!-- Side 1: Front -->
                         <div class="space-y-2">
                             <div class="flex items-center justify-between px-1">
@@ -676,9 +707,17 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-slate-200 bg-white py-4 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
-            ১০০% নিরাপদ — আপনার PDF ফাইল কোনো সার্ভারে আপলোড হয় না, সম্পূর্ণ প্রসেসিং আপনার ডিভাইসেই সম্পন্ন হয়। শিক্ষকদের সুবিধার্থে তৈরি।
+    <footer class="border-t border-slate-200 bg-white py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+            <p class="text-xs text-slate-500">
+                ১০০% নিরাপদ — আপনার PDF ফাইল কোনো সার্ভারে আপলোড হয় না, সম্পূর্ণ প্রসেসিং আপনার ডিভাইসেই সম্পন্ন হয়। শিক্ষকদের সুবিধার্থে তৈরি।
+            </p>
+            <button id="shareSiteBtn" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                </svg>
+                <span>শিক্ষক বন্ধুদের শেয়ার করুন</span>
+            </button>
         </div>
     </footer>
 
@@ -697,18 +736,23 @@
             // Guards against overlapping async PDF builds when sliders/buttons change rapidly
             let currentGenId = 0;
 
-            // Application State
+            // Tracks active PDF.js canvas render tasks to prevent race-condition errors on fast Bulk clicks
+            const activeRenderTasks = { front: null, back: null };
+
+            // Application State (All existing defaults preserved untouched)
             const state = {
                 mode: 'single',          // 'single' | 'bulk'
                 sourceBytes: null,       // Uint8Array of uploaded (or merged) PDF
                 sourceFileName: '',
                 sourcePageCount: 0,
                 outputBytes: null,       // Uint8Array of generated A4 marksheet PDF
+                previewPdfDoc: null,     // Cached PDF.js document to save mobile RAM during Bulk preview
                 totalSets: 0,            // Total 6-page student groups available in source PDF
                 rangeStart: 1,           // 1-indexed start student for bulk export
                 rangeEnd: 1,             // 1-indexed end student for bulk export
                 currentSetIndex: 0,      // Currently previewed student index within active range (0-indexed)
                 settings: {
+                    custom2356Mode: false,    // Optional 4-page mode: Front = Page 2 & 3, Back = Page 5 & 6 (OFF by default)
                     orientation: 'landscape', // 'landscape' | 'portrait'
                     splitMode: 'vertical',    // 'vertical' (4 top, 6 bottom) | 'horizontal' (4 left, 6 right)
                     rotate46: '-90',          // 'auto' | '90' | '-90' | '0'
@@ -721,15 +765,18 @@
                     showBorders: false,       // subtle light border around placed pages
                     flipBack180: false,       // rotate entire back side 180 deg for duplex printers
                     showSerialBadge: false,   // subtle #1, #2 corner label for bulk sorting
-                    swapFront: true,          // swap page 2 & 5 (or 2 & 3 in custom 4-page mode)
-                    swapBack: false,          // swap page 3 & (4,6) (or 5 & 6 in custom 4-page mode)
+                    swapFront: true,          // swap front pair
+                    swapBack: false,          // swap back pair
                     swap46: false,            // swap page 4 & 6
-                    custom2356Mode: false,    // optional 4-page duplex mode: Front = Pages 2 & 3, Back = Pages 5 & 6 (OFF by default)
                 }
             };
 
             // DOM Elements
             const els = {
+                inAppWarningBanner: document.getElementById('inAppWarningBanner'),
+                openChromeBtn: document.getElementById('openChromeBtn'),
+                copyUrlBtn: document.getElementById('copyUrlBtn'),
+                dismissInAppBtn: document.getElementById('dismissInAppBtn'),
                 modeSingleBtn: document.getElementById('modeSingleBtn'),
                 modeBulkBtn: document.getElementById('modeBulkBtn'),
                 uploadCardTitle: document.getElementById('uploadCardTitle'),
@@ -751,8 +798,7 @@
                 presetLandscapeBtn: document.getElementById('presetLandscapeBtn'),
                 presetPortraitBtn: document.getElementById('presetPortraitBtn'),
                 custom2356Mode: document.getElementById('custom2356Mode'),
-                split46Section: document.getElementById('split46Section'),
-                rotate46Section: document.getElementById('rotate46Section'),
+                p46ControlsWrapper: document.getElementById('p46ControlsWrapper'),
                 orientBtns: document.querySelectorAll('.orient-btn'),
                 splitBtns: document.querySelectorAll('.split-btn'),
                 rotate46: document.getElementById('rotate46'),
@@ -774,7 +820,7 @@
                 swapBack: document.getElementById('swapBack'),
                 swapBackLabel: document.getElementById('swapBackLabel'),
                 swap46: document.getElementById('swap46'),
-                swap46Wrap: document.getElementById('swap46Wrap'),
+                swap46LabelWrapper: document.getElementById('swap46LabelWrapper'),
                 schematicTitle: document.getElementById('schematicTitle'),
                 schematicFront: document.getElementById('schematicFront'),
                 schematicBack: document.getElementById('schematicBack'),
@@ -792,6 +838,9 @@
                 reverseBacksCheck: document.getElementById('reverseBacksCheck'),
                 downloadFrontsBtn: document.getElementById('downloadFrontsBtn'),
                 downloadBacksBtn: document.getElementById('downloadBacksBtn'),
+                downloadTestBtn: document.getElementById('downloadTestBtn'),
+                dynamicPrintTip: document.getElementById('dynamicPrintTip'),
+                shareSiteBtn: document.getElementById('shareSiteBtn'),
                 batchBar: document.getElementById('batchBar'),
                 totalSetsCount: document.getElementById('totalSetsCount'),
                 singleModeHint: document.getElementById('singleModeHint'),
@@ -821,6 +870,29 @@
             }
 
             /**
+             * Detects Facebook, Messenger, Instagram, and similar In-App WebViews
+             * that silently block blob: PDF downloads.
+             */
+            function isInAppBrowser() {
+                const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+                return /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|Twitter|Snapchat/i.test(ua);
+            }
+
+            /**
+             * Detects Android devices to offer an automatic "Open in Chrome" intent shortcut.
+             */
+            function isAndroidDevice() {
+                return /Android/i.test(navigator.userAgent || '');
+            }
+
+            /**
+             * Detects mobile/tablet browsers where hidden-iframe printing silently fails.
+             */
+            function isMobileDevice() {
+                return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+            }
+
+            /**
              * Displays a clean toast notification (never uses alert()).
              */
             function showToast(message, type = 'info') {
@@ -843,7 +915,90 @@
                 setTimeout(() => {
                     toast.classList.add('opacity-0', 'translate-y-2');
                     setTimeout(() => toast.remove(), 300);
-                }, 3800);
+                }, 4200);
+            }
+
+            /**
+             * Copies the current website URL to clipboard safely for pasting into Chrome.
+             */
+            async function copyCurrentUrl() {
+                const url = window.location.href;
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(url);
+                    } else {
+                        const tmp = document.createElement('textarea');
+                        tmp.value = url;
+                        tmp.style.position = 'fixed';
+                        tmp.style.opacity = '0';
+                        document.body.appendChild(tmp);
+                        tmp.select();
+                        document.execCommand('copy');
+                        tmp.remove();
+                    }
+                    showToast('ওয়েবসাইটের লিঙ্ক কপি হয়েছে! এবার Google Chrome খুলে পেস্ট করুন।', 'success');
+                } catch (err) {
+                    showToast('লিঙ্ক কপি করতে উপরে অ্যাড্রেস বার থেকে কপি করুন।', 'warning');
+                }
+            }
+
+            /**
+             * Shares the website link cleanly with fellow teachers via native Share sheet or clipboard.
+             */
+            async function shareWebsite() {
+                const shareUrl = window.location.href;
+                const shareText = '৬ পাতার মার্কশিট (HPRC) মাত্র ১০ সেকেন্ডে ১টি A4 কাগজের দুই পিঠে প্রিন্ট করার ১০০% ফ্রি ও নিরাপদ ওয়েবসাইট (Single & Bulk):';
+                if (typeof gtag === 'function') {
+                    gtag('event', 'click_share_website');
+                }
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'Marksheet A4 PDF Maker — EduTools Bangla',
+                            text: shareText,
+                            url: shareUrl,
+                        });
+                        return;
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                    }
+                }
+                copyCurrentUrl();
+            }
+
+            /**
+             * Initializes the In-App Browser warning banner ONLY for Facebook/Instagram WebViews.
+             */
+            function initInAppBrowserNotice() {
+                if (!isInAppBrowser() || !els.inAppWarningBanner) return;
+                els.inAppWarningBanner.classList.remove('hidden');
+
+                if (isAndroidDevice() && els.openChromeBtn) {
+                    els.openChromeBtn.classList.remove('hidden');
+                    bindEvent(els.openChromeBtn, 'click', () => {
+                        const cleanUrl = window.location.href.replace(/^https?:\/\//i, '');
+                        window.location.href = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+                    });
+                }
+
+                bindEvent(els.copyUrlBtn, 'click', copyCurrentUrl);
+                bindEvent(els.dismissInAppBtn, 'click', () => {
+                    els.inAppWarningBanner.classList.add('hidden');
+                });
+            }
+
+            /**
+             * Safely destroys cached PDF.js preview document to free mobile RAM.
+             */
+            async function disposePreviewPdf() {
+                if (state.previewPdfDoc) {
+                    try {
+                        await state.previewPdfDoc.destroy();
+                    } catch (_) {
+                        // Ignore cleanup errors
+                    }
+                    state.previewPdfDoc = null;
+                }
             }
 
             /**
@@ -875,7 +1030,9 @@
                     els.uploadCardTitle.textContent = 'PDF ফাইল আপলোড করুন';
                     els.uploadCardDesc.textContent = '১ জন ছাত্র/ছাত্রীর ৬ পাতার PDF ফাইল সিলেক্ট করুন। সম্পূর্ণ কাজ আপনার ব্রাউজারেই হবে।';
                     els.dropZoneTitle.textContent = 'ক্লিক করুন অথবা PDF ফাইল এখানে ড্র্যাগ করুন';
-                    els.dropZoneSub.textContent = '৬ পাতার PDF প্রয়োজন (পাতা ২, ৩, ৪, ৫, ৬ ব্যবহৃত হবে)';
+                    els.dropZoneSub.textContent = state.settings.custom2356Mode
+                        ? '৬ পাতার PDF প্রয়োজন (পাতা ২ ও ৩ সামনে • পাতা ৫ ও ৬ পেছনে)'
+                        : '৬ পাতার PDF প্রয়োজন (পাতা ২, ৩, ৪, ৫, ৬ ব্যবহৃত হবে)';
                     els.downloadBtnText.textContent = 'PDF ডাউনলোড করুন';
                 }
 
@@ -886,10 +1043,49 @@
             }
 
             /**
-             * Syncs all settings inputs in the DOM from state.settings (used by presets & reset).
+             * Syncs all settings inputs and dynamic labels in the DOM from state.settings.
              */
             function syncSettingsUI() {
                 const s = state.settings;
+                const isCustom2356 = Boolean(s.custom2356Mode);
+
+                els.custom2356Mode.checked = isCustom2356;
+
+                // Dim Page 4 & 6 controls when optional 2&3 / 5&6 mode is turned on
+                els.p46ControlsWrapper.classList.toggle('opacity-45', isCustom2356);
+                els.p46ControlsWrapper.classList.toggle('pointer-events-none', isCustom2356);
+                els.swap46LabelWrapper.classList.toggle('opacity-45', isCustom2356);
+                els.swap46LabelWrapper.classList.toggle('pointer-events-none', isCustom2356);
+
+                // Update dynamic labels cleanly based on active layout mode
+                els.schematicTitle.textContent = isCustom2356
+                    ? 'পেজ লেআউট নকশা (কাস্টম ২,৩ / ৫,৬)'
+                    : 'পেজ লেআউট নকশা (১ম পাতা বাদ)';
+                els.swapFrontLabel.textContent = isCustom2356
+                    ? '১ম পিঠ অদলবদল করুন (পাতা ৩ ↔ পাতা ২)'
+                    : '১ম পিঠ অদলবদল করুন (পাতা ৫ ↔ পাতা ২)';
+                els.swapBackLabel.textContent = isCustom2356
+                    ? 'উল্টো পিঠ অদলবদল করুন (পাতা ৬ ↔ পাতা ৫)'
+                    : 'উল্টো পিঠ অদলবদল করুন (পাতা ৪,৬ ↔ পাতা ৩)';
+                els.frontSidePagesLabel.textContent = isCustom2356
+                    ? 'পাতা ২ এবং পাতা ৩'
+                    : 'পাতা ২ এবং পাতা ৫';
+                els.backSidePagesLabel.textContent = isCustom2356
+                    ? 'পাতা ৫ এবং পাতা ৬'
+                    : 'অর্ধেকে পাতা ৩ • বাকি অর্ধেকে পাতা ৪ ও ৬';
+
+                if (els.dynamicPrintTip) {
+                    els.dynamicPrintTip.innerHTML = s.orientation === 'landscape'
+                        ? 'Chrome প্রিন্টে <strong>Paper Size: A4</strong> ও ডুপ্লেক্স প্রিন্টারে <strong>Flip on Short Edge</strong> সিলেক্ট করুন (সাধারণ প্রিন্টারে পাতা ১, তারপর উল্টে পাতা ২)।'
+                        : 'Chrome প্রিন্টে <strong>Paper Size: A4</strong> ও ডুপ্লেক্স প্রিন্টারে <strong>Flip on Long Edge</strong> সিলেক্ট করুন (সাধারণ প্রিন্টারে পাতা ১, তারপর উল্টে পাতা ২)।';
+                }
+
+                if (state.mode === 'single') {
+                    els.dropZoneSub.textContent = isCustom2356
+                        ? '৬ পাতার PDF প্রয়োজন (পাতা ২ ও ৩ সামনে • পাতা ৫ ও ৬ পেছনে)'
+                        : '৬ পাতার PDF প্রয়োজন (পাতা ২, ৩, ৪, ৫, ৬ ব্যবহৃত হবে)';
+                }
+
                 els.orientBtns.forEach(b => {
                     const active = b.dataset.orientation === s.orientation;
                     b.className = active
@@ -919,28 +1115,6 @@
                 els.swapFront.checked = s.swapFront;
                 els.swapBack.checked = s.swapBack;
                 els.swap46.checked = s.swap46;
-                if (els.custom2356Mode) els.custom2356Mode.checked = s.custom2356Mode;
-
-                // Dim Page 4 & 6 sub-layout controls when optional 4-page duplex mode is active
-                const isCustom4 = s.custom2356Mode;
-                [els.split46Section, els.rotate46Section, els.swap46Wrap].forEach(el => {
-                    if (!el) return;
-                    el.classList.toggle('opacity-40', isCustom4);
-                    el.classList.toggle('pointer-events-none', isCustom4);
-                });
-
-                // Keep swap checkbox labels clear for the active layout mode
-                if (els.swapFrontLabel) {
-                    els.swapFrontLabel.textContent = isCustom4
-                        ? '১ম পিঠ অদলবদল করুন (পাতা ২ ↔ পাতা ৩)'
-                        : '১ম পিঠ অদলবদল করুন (পাতা ৫ ↔ পাতা ২)';
-                }
-                if (els.swapBackLabel) {
-                    els.swapBackLabel.textContent = isCustom4
-                        ? 'উল্টো পিঠ অদলবদল করুন (পাতা ৫ ↔ পাতা ৬)'
-                        : 'উল্টো পিঠ অদলবদল করুন (পাতা ৪,৬ ↔ পাতা ৩)';
-                }
-
                 updateSchematic();
             }
 
@@ -948,41 +1122,32 @@
              * Updates the visual mini-schematic to reflect current layout settings.
              */
             function updateSchematic() {
-                const { orientation, splitMode, swapFront, swapBack, swap46, custom2356Mode } = state.settings;
+                const { custom2356Mode, orientation, splitMode, swapFront, swapBack, swap46 } = state.settings;
                 const isLand = orientation === 'landscape';
                 const aspectClass = isLand ? 'aspect-[1.414/1]' : 'aspect-[1/1.414]';
                 const dirClass = isLand ? 'flex-row' : 'flex-col';
 
                 if (custom2356Mode) {
-                    // Optional 4-page duplex mode: Front = Page 2 & 3, Back = Page 5 & 6
                     const frontFirst = swapFront ? 'পাতা ৩' : 'পাতা ২';
                     const frontSecond = swapFront ? 'পাতা ২' : 'পাতা ৩';
                     const backFirst = swapBack ? 'পাতা ৬' : 'পাতা ৫';
                     const backSecond = swapBack ? 'পাতা ৫' : 'পাতা ৬';
 
-                    if (els.schematicTitle) els.schematicTitle.textContent = 'পেজ লেআউট নকশা (পাতা ১ ও ৪ বাদ)';
-                    if (els.frontSidePagesLabel) els.frontSidePagesLabel.textContent = `${frontFirst} এবং ${frontSecond}`;
-                    if (els.backSidePagesLabel) els.backSidePagesLabel.textContent = `${backFirst} এবং ${backSecond}`;
-
                     els.schematicFront.className = `${aspectClass} bg-slate-100 rounded-xl border border-slate-300 p-1.5 flex ${dirClass} gap-1`;
                     els.schematicFront.innerHTML = `
-                        <div class="flex-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-800 text-[10px] font-bold flex items-center justify-center">${frontFirst}</div>
-                        <div class="flex-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-800 text-[10px] font-bold flex items-center justify-center">${frontSecond}</div>
+                        <div class="flex-1 rounded-lg bg-sky-100 border border-sky-300 text-sky-900 text-[10px] font-bold flex items-center justify-center">${frontFirst}</div>
+                        <div class="flex-1 rounded-lg bg-sky-100 border border-sky-300 text-sky-900 text-[10px] font-bold flex items-center justify-center">${frontSecond}</div>
                     `;
 
                     els.schematicBack.className = `${aspectClass} bg-slate-100 rounded-xl border border-slate-300 p-1.5 flex ${dirClass} gap-1`;
                     els.schematicBack.innerHTML = `
-                        <div class="flex-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-bold flex items-center justify-center">${backFirst}</div>
-                        <div class="flex-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-bold flex items-center justify-center">${backSecond}</div>
+                        <div class="flex-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10px] font-bold flex items-center justify-center">${backFirst}</div>
+                        <div class="flex-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10px] font-bold flex items-center justify-center">${backSecond}</div>
                     `;
                     return;
                 }
 
-                // Default 5-page layout: Front = Page 5 & 2, Back = Page 3 + (Page 4 & 6)
-                if (els.schematicTitle) els.schematicTitle.textContent = 'পেজ লেআউট নকশা (১ম পাতা বাদ)';
-                if (els.frontSidePagesLabel) els.frontSidePagesLabel.textContent = 'পাতা ২ এবং পাতা ৫';
-                if (els.backSidePagesLabel) els.backSidePagesLabel.textContent = 'অর্ধেকে পাতা ৩ • বাকি অর্ধেকে পাতা ৪ ও ৬';
-
+                // Default 5-page schematic (Front: P2 & P5, Back: P3 + P4 & P6)
                 const frontFirst = swapFront ? 'পাতা ৫' : 'পাতা ২';
                 const frontSecond = swapFront ? 'পাতা ২' : 'পাতা ৫';
 
@@ -1009,9 +1174,95 @@
             }
 
             /**
+             * Checks whether a pdf-lib source page has no /Contents stream (blank page).
+             * Prevents pdf-lib v1.17.1 from crashing entire Bulk jobs on empty pages.
+             */
+            function isBlankPdfPage(pdfPage) {
+                try {
+                    const contents = pdfPage.node.Contents();
+                    return !contents;
+                } catch (_) {
+                    return false;
+                }
+            }
+
+            /**
+             * Safely embeds a single page from srcDoc into outDoc.
+             * Returns null for completely blank pages instead of crashing the whole batch,
+             * and isolates unusual portal PDF pages cleanly via a temporary PDF fallback.
+             */
+            async function safeEmbedPage(outDoc, srcDoc, pageIndex) {
+                const srcPages = srcDoc.getPages();
+                const srcPage = srcPages[pageIndex];
+                if (!srcPage || isBlankPdfPage(srcPage)) {
+                    return null;
+                }
+
+                try {
+                    return await outDoc.embedPage(srcPage);
+                } catch (err) {
+                    const msg = String(err && err.message ? err.message : err || '');
+                    if (/missing contents|without contents|empty/i.test(msg)) {
+                        return null;
+                    }
+                    // Fallback: copy just this page into an isolated PDF to resolve inherited Resources/MediaBox
+                    try {
+                        const tmpDoc = await PDFLib.PDFDocument.create();
+                        const [copied] = await tmpDoc.copyPages(srcDoc, [pageIndex]);
+                        tmpDoc.addPage(copied);
+                        const tmpBytes = await tmpDoc.save();
+                        const [embedded] = await outDoc.embedPdf(tmpBytes, [0]);
+                        return embedded;
+                    } catch (_) {
+                        return null;
+                    }
+                }
+            }
+
+            /**
+             * Batch-embeds multiple source pages in ONE pdf-lib embedPages() call so shared fonts
+             * and school emblems are copied once instead of duplicated per page (dramatically lowers
+             * RAM usage and output PDF size for large Bulk classes), with automatic per-page fallback.
+             */
+            async function embedPageBatchSafely(outDoc, srcDoc, pageIndices) {
+                const embeddedMap = new Map();
+                const srcPages = srcDoc.getPages();
+                const validIndices = [];
+                const validPages = [];
+
+                for (const idx of pageIndices) {
+                    if (embeddedMap.has(idx)) continue;
+                    const p = srcPages[idx];
+                    if (p && !isBlankPdfPage(p)) {
+                        validIndices.push(idx);
+                        validPages.push(p);
+                    } else {
+                        embeddedMap.set(idx, null);
+                    }
+                }
+
+                if (validPages.length === 0) return embeddedMap;
+
+                try {
+                    const embeddedList = await outDoc.embedPages(validPages);
+                    for (let i = 0; i < validIndices.length; i++) {
+                        embeddedMap.set(validIndices[i], embeddedList[i] || null);
+                    }
+                } catch (_) {
+                    // If any single page in the chunk has unusual structure, fall back gracefully per page
+                    for (const idx of validIndices) {
+                        embeddedMap.set(idx, await safeEmbedPage(outDoc, srcDoc, idx));
+                    }
+                }
+
+                return embeddedMap;
+            }
+
+            /**
              * Determines whether rotating an embedded page by 90°/-90° fills the target box better.
              */
             function getAutoRotation(embeddedPage, box, preferredAngle = 90) {
+                if (!embeddedPage) return 0;
                 const pageIsLandscape = embeddedPage.width > embeddedPage.height;
                 const boxIsLandscape = box.w > box.h;
                 return pageIsLandscape !== boxIsLandscape ? preferredAngle : 0;
@@ -1020,14 +1271,16 @@
             /**
              * Draws an embedded PDF page neatly centered inside a target box,
              * supporting 0°, +90°, and -90° rotations cleanly in PDF coordinate space.
+             * Safely skips null (blank) pages without throwing.
              */
             function drawPageInBox(targetPage, embeddedPage, box, fitMode, rotateDeg = 0) {
+                if (!embeddedPage || !embeddedPage.width || !embeddedPage.height) return;
+
                 const { degrees } = PDFLib;
                 const srcW = embeddedPage.width;
                 const srcH = embeddedPage.height;
                 const isRotated = Math.abs(rotateDeg) === 90;
 
-                // Visual dimensions of the source page after rotation
                 const effSrcW = isRotated ? srcH : srcW;
                 const effSrcH = isRotated ? srcW : srcH;
 
@@ -1041,7 +1294,6 @@
                     visH = effSrcH * scale;
                 }
 
-                // Bottom-left visual corner of the centered page inside box
                 const visX = box.x + (box.w - visW) / 2;
                 const visY = box.y + (box.h - visH) / 2;
 
@@ -1112,8 +1364,8 @@
             /**
              * Core PDF Generation Algorithm using pdf-lib.
              * Processes every 6-page chunk of the source PDF into 2 A4 pages:
-             *  - Output Page 1 (Front): Page 2 & Page 5
-             *  - Output Page 2 (Back): Half 1 = Page 3, Half 2 = Page 4 & Page 6
+             *  - Default Mode: Front = Page 2 & Page 5 | Back = Page 3 + (Page 4 & Page 6)
+             *  - Optional Custom Mode: Front = Page 2 & Page 3 | Back = Page 5 & Page 6
              */
             async function generateMarksheetPDF() {
                 if (!state.sourceBytes) return;
@@ -1122,9 +1374,13 @@
                 els.loadingOverlay.classList.remove('hidden');
                 els.loadingText.textContent = 'A4 মার্কশিট তৈরি হচ্ছে...';
 
+                // Free old cached preview & output buffer to keep mobile RAM low
+                await disposePreviewPdf();
+                state.outputBytes = null;
+
                 try {
                     const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
-                    const srcDoc = await PDFDocument.load(state.sourceBytes);
+                    const srcDoc = await PDFDocument.load(state.sourceBytes, { ignoreEncryption: true });
                     const totalPages = srcDoc.getPageCount();
 
                     if (totalPages < 6) {
@@ -1174,9 +1430,9 @@
                     const outDoc = await PDFDocument.create();
                     const serialFont = state.settings.showSerialBadge ? await outDoc.embedFont(StandardFonts.HelveticaBold) : null;
                     const {
-                        orientation, splitMode, rotate46, fitMode, margin, gap,
+                        custom2356Mode, orientation, splitMode, rotate46, fitMode, margin, gap,
                         backOffsetX, backOffsetY, showGuides, showBorders,
-                        flipBack180, showSerialBadge, swapFront, swapBack, swap46, custom2356Mode
+                        flipBack180, showSerialBadge, swapFront, swapBack, swap46
                     } = state.settings;
 
                     const isLandscape = orientation === 'landscape';
@@ -1204,167 +1460,189 @@
                     const frontHalves = makeHalves(0, 0);
                     const backHalves = makeHalves(backOffsetX, backOffsetY);
 
-                    for (let idx = 0; idx < activeCount; idx++) {
+                    // Process in chunks of 10 students so shared fonts/logos are deduplicated in RAM
+                    // while keeping progress bar updates smooth on mobile devices.
+                    const CHUNK_SIZE = 10;
+                    for (let chunkStart = 0; chunkStart < activeCount; chunkStart += CHUNK_SIZE) {
                         if (genId !== currentGenId) return;
 
-                        const studentZeroIdx = studentIndices[idx];
-                        const studentNumber = studentZeroIdx + 1;
-                        const offset = studentZeroIdx * 6;
-
-                        if (custom2356Mode) {
-                            // --- OPTIONAL 4-PAGE DUPLEX MODE: Front = Page 2 & 3, Back = Page 5 & 6 ---
-                            // 0-based indices for pages 2, 3, 5, 6 -> [1, 2, 4, 5]
-                            const indices4 = [offset + 1, offset + 2, offset + 4, offset + 5];
-                            const [p2, p3, p5, p6] = await outDoc.embedPdf(srcDoc, indices4);
-
-                            // SIDE 1: FRONT (Page 2 & Page 3)
-                            const frontPage = outDoc.addPage([pageW, pageH]);
-                            const boxP2 = swapFront ? frontHalves.halfB : frontHalves.halfA;
-                            const boxP3 = swapFront ? frontHalves.halfA : frontHalves.halfB;
-
-                            drawPageInBox(frontPage, p2, boxP2, fitMode, getAutoRotation(p2, boxP2, -90));
-                            drawPageInBox(frontPage, p3, boxP3, fitMode, getAutoRotation(p3, boxP3, -90));
-
-                            if (showBorders) {
-                                drawOptionalBorder(frontPage, boxP2, rgb);
-                                drawOptionalBorder(frontPage, boxP3, rgb);
-                            }
-                            if (showGuides) {
-                                drawCenterFoldLine(frontPage, pageW, pageH, isLandscape, rgb);
-                            }
-                            if (showSerialBadge && serialFont) {
-                                frontPage.drawText(`#${studentNumber}`, {
-                                    x: pageW - 28,
-                                    y: 4,
-                                    size: 8,
-                                    font: serialFont,
-                                    color: rgb(0.55, 0.58, 0.65),
-                                });
-                            }
-
-                            // SIDE 2: BACK (Page 5 & Page 6)
-                            const backPage = outDoc.addPage([pageW, pageH]);
-                            const boxP5 = swapBack ? backHalves.halfB : backHalves.halfA;
-                            const boxP6 = swapBack ? backHalves.halfA : backHalves.halfB;
-
-                            drawPageInBox(backPage, p5, boxP5, fitMode, getAutoRotation(p5, boxP5, -90));
-                            drawPageInBox(backPage, p6, boxP6, fitMode, getAutoRotation(p6, boxP6, -90));
-
-                            if (showBorders) {
-                                drawOptionalBorder(backPage, boxP5, rgb);
-                                drawOptionalBorder(backPage, boxP6, rgb);
-                            }
-                            if (showGuides) {
-                                drawCenterFoldLine(backPage, pageW, pageH, isLandscape, rgb);
-                            }
-                            if (flipBack180) {
-                                backPage.setRotation(degrees(180));
-                            }
-                        } else {
-                            // --- DEFAULT 5-PAGE LAYOUT: Front = Page 2 & 5, Back = Page 3 + (Page 4 & 6) ---
-                            // 0-based indices for pages 2, 3, 4, 5, 6 -> [1, 2, 3, 4, 5]
-                            const indices = [offset + 1, offset + 2, offset + 3, offset + 4, offset + 5];
-                            const [p2, p3, p4, p5, p6] = await outDoc.embedPdf(srcDoc, indices);
-
-                            // --- SIDE 1: FRONT (Page 2 & Page 5) ---
-                            const frontPage = outDoc.addPage([pageW, pageH]);
-                            const boxP2 = swapFront ? frontHalves.halfB : frontHalves.halfA;
-                            const boxP5 = swapFront ? frontHalves.halfA : frontHalves.halfB;
-
-                            const rotP2 = getAutoRotation(p2, boxP2, -90);
-                            const rotP5 = getAutoRotation(p5, boxP5, -90);
-                            drawPageInBox(frontPage, p2, boxP2, fitMode, rotP2);
-                            drawPageInBox(frontPage, p5, boxP5, fitMode, rotP5);
-
-                            if (showBorders) {
-                                drawOptionalBorder(frontPage, boxP2, rgb);
-                                drawOptionalBorder(frontPage, boxP5, rgb);
-                            }
-                            if (showGuides) {
-                                drawCenterFoldLine(frontPage, pageW, pageH, isLandscape, rgb);
-                            }
-                            if (showSerialBadge && serialFont) {
-                                frontPage.drawText(`#${studentNumber}`, {
-                                    x: pageW - 28,
-                                    y: 4,
-                                    size: 8,
-                                    font: serialFont,
-                                    color: rgb(0.55, 0.58, 0.65),
-                                });
-                            }
-
-                            // --- SIDE 2: BACK (Half 1: Page 3, Half 2: Page 4 & Page 6) ---
-                            const backPage = outDoc.addPage([pageW, pageH]);
-                            const boxP3 = swapBack ? backHalves.halfB : backHalves.halfA;
-                            const boxP46Container = swapBack ? backHalves.halfA : backHalves.halfB;
-
-                            const rotP3 = getAutoRotation(p3, boxP3, -90);
-                            drawPageInBox(backPage, p3, boxP3, fitMode, rotP3);
-
-                            // Subdivide the second half for Page 4 and Page 6
-                            let slotFirst, slotSecond;
-                            if (splitMode === 'vertical') {
-                                const subH = (boxP46Container.h - gap) / 2;
-                                slotFirst = {
-                                    x: boxP46Container.x,
-                                    y: boxP46Container.y + subH + gap,
-                                    w: boxP46Container.w,
-                                    h: subH
-                                };
-                                slotSecond = {
-                                    x: boxP46Container.x,
-                                    y: boxP46Container.y,
-                                    w: boxP46Container.w,
-                                    h: subH
-                                };
+                        const chunkEnd = Math.min(chunkStart + CHUNK_SIZE, activeCount);
+                        const chunkPageIndices = [];
+                        for (let idx = chunkStart; idx < chunkEnd; idx++) {
+                            const offset = studentIndices[idx] * 6;
+                            if (custom2356Mode) {
+                                chunkPageIndices.push(offset + 1, offset + 2, offset + 4, offset + 5);
                             } else {
-                                const subW = (boxP46Container.w - gap) / 2;
-                                slotFirst = {
-                                    x: boxP46Container.x,
-                                    y: boxP46Container.y,
-                                    w: subW,
-                                    h: boxP46Container.h
-                                };
-                                slotSecond = {
-                                    x: boxP46Container.x + subW + gap,
-                                    y: boxP46Container.y,
-                                    w: subW,
-                                    h: boxP46Container.h
-                                };
-                            }
-
-                            const boxP4 = swap46 ? slotSecond : slotFirst;
-                            const boxP6 = swap46 ? slotFirst : slotSecond;
-
-                            const rotP4 = rotate46 === 'auto' ? getAutoRotation(p4, boxP4, 90) : Number(rotate46);
-                            const rotP6 = rotate46 === 'auto' ? getAutoRotation(p6, boxP6, 90) : Number(rotate46);
-
-                            drawPageInBox(backPage, p4, boxP4, fitMode, rotP4);
-                            drawPageInBox(backPage, p6, boxP6, fitMode, rotP6);
-
-                            if (showBorders) {
-                                drawOptionalBorder(backPage, boxP3, rgb);
-                                drawOptionalBorder(backPage, boxP4, rgb);
-                                drawOptionalBorder(backPage, boxP6, rgb);
-                            }
-                            if (showGuides) {
-                                drawCenterFoldLine(backPage, pageW, pageH, isLandscape, rgb);
-                            }
-                            if (flipBack180) {
-                                backPage.setRotation(degrees(180));
+                                chunkPageIndices.push(offset + 1, offset + 2, offset + 3, offset + 4, offset + 5);
                             }
                         }
 
-                        if (activeCount > 1 && (idx % 2 === 0 || idx === activeCount - 1)) {
-                            const pct = Math.round(((idx + 1) / activeCount) * 100);
+                        const embeddedMap = await embedPageBatchSafely(outDoc, srcDoc, chunkPageIndices);
+                        if (genId !== currentGenId) return;
+
+                        for (let idx = chunkStart; idx < chunkEnd; idx++) {
+                            if (genId !== currentGenId) return;
+
+                            const studentZeroIdx = studentIndices[idx];
+                            const studentNumber = studentZeroIdx + 1;
+                            const offset = studentZeroIdx * 6;
+
+                            if (custom2356Mode) {
+                                // --- OPTIONAL 4-PAGE DUPLEX MODE: Front = Page 2 & 3, Back = Page 5 & 6 ---
+                                const p2 = embeddedMap.get(offset + 1) || null;
+                                const p3 = embeddedMap.get(offset + 2) || null;
+                                const p5 = embeddedMap.get(offset + 4) || null;
+                                const p6 = embeddedMap.get(offset + 5) || null;
+
+                                // SIDE 1: FRONT (Page 2 & Page 3)
+                                const frontPage = outDoc.addPage([pageW, pageH]);
+                                const boxP2 = swapFront ? frontHalves.halfB : frontHalves.halfA;
+                                const boxP3 = swapFront ? frontHalves.halfA : frontHalves.halfB;
+
+                                drawPageInBox(frontPage, p2, boxP2, fitMode, getAutoRotation(p2, boxP2, -90));
+                                drawPageInBox(frontPage, p3, boxP3, fitMode, getAutoRotation(p3, boxP3, -90));
+
+                                if (showBorders) {
+                                    drawOptionalBorder(frontPage, boxP2, rgb);
+                                    drawOptionalBorder(frontPage, boxP3, rgb);
+                                }
+                                if (showGuides) {
+                                    drawCenterFoldLine(frontPage, pageW, pageH, isLandscape, rgb);
+                                }
+                                if (showSerialBadge && serialFont) {
+                                    frontPage.drawText(`#${studentNumber}`, {
+                                        x: pageW - 28,
+                                        y: 4,
+                                        size: 8,
+                                        font: serialFont,
+                                        color: rgb(0.55, 0.58, 0.65),
+                                    });
+                                }
+
+                                // SIDE 2: BACK (Page 5 & Page 6)
+                                const backPage = outDoc.addPage([pageW, pageH]);
+                                const boxP5 = swapBack ? backHalves.halfB : backHalves.halfA;
+                                const boxP6 = swapBack ? backHalves.halfA : backHalves.halfB;
+
+                                drawPageInBox(backPage, p5, boxP5, fitMode, getAutoRotation(p5, boxP5, -90));
+                                drawPageInBox(backPage, p6, boxP6, fitMode, getAutoRotation(p6, boxP6, -90));
+
+                                if (showBorders) {
+                                    drawOptionalBorder(backPage, boxP5, rgb);
+                                    drawOptionalBorder(backPage, boxP6, rgb);
+                                }
+                                if (showGuides) {
+                                    drawCenterFoldLine(backPage, pageW, pageH, isLandscape, rgb);
+                                }
+                                if (flipBack180) {
+                                    backPage.setRotation(degrees(180));
+                                }
+                            } else {
+                                // --- DEFAULT 5-PAGE LAYOUT: Front = Page 2 & 5, Back = Page 3 + (Page 4 & 6) ---
+                                const p2 = embeddedMap.get(offset + 1) || null;
+                                const p3 = embeddedMap.get(offset + 2) || null;
+                                const p4 = embeddedMap.get(offset + 3) || null;
+                                const p5 = embeddedMap.get(offset + 4) || null;
+                                const p6 = embeddedMap.get(offset + 5) || null;
+
+                                // SIDE 1: FRONT (Page 2 & Page 5)
+                                const frontPage = outDoc.addPage([pageW, pageH]);
+                                const boxP2 = swapFront ? frontHalves.halfB : frontHalves.halfA;
+                                const boxP5 = swapFront ? frontHalves.halfA : frontHalves.halfB;
+
+                                drawPageInBox(frontPage, p2, boxP2, fitMode, getAutoRotation(p2, boxP2, -90));
+                                drawPageInBox(frontPage, p5, boxP5, fitMode, getAutoRotation(p5, boxP5, -90));
+
+                                if (showBorders) {
+                                    drawOptionalBorder(frontPage, boxP2, rgb);
+                                    drawOptionalBorder(frontPage, boxP5, rgb);
+                                }
+                                if (showGuides) {
+                                    drawCenterFoldLine(frontPage, pageW, pageH, isLandscape, rgb);
+                                }
+                                if (showSerialBadge && serialFont) {
+                                    frontPage.drawText(`#${studentNumber}`, {
+                                        x: pageW - 28,
+                                        y: 4,
+                                        size: 8,
+                                        font: serialFont,
+                                        color: rgb(0.55, 0.58, 0.65),
+                                    });
+                                }
+
+                                // SIDE 2: BACK (Half 1: Page 3, Half 2: Page 4 & Page 6)
+                                const backPage = outDoc.addPage([pageW, pageH]);
+                                const boxP3 = swapBack ? backHalves.halfB : backHalves.halfA;
+                                const boxP46Container = swapBack ? backHalves.halfA : backHalves.halfB;
+
+                                drawPageInBox(backPage, p3, boxP3, fitMode, getAutoRotation(p3, boxP3, -90));
+
+                                // Subdivide the second half for Page 4 and Page 6
+                                let slotFirst, slotSecond;
+                                if (splitMode === 'vertical') {
+                                    const subH = (boxP46Container.h - gap) / 2;
+                                    slotFirst = {
+                                        x: boxP46Container.x,
+                                        y: boxP46Container.y + subH + gap,
+                                        w: boxP46Container.w,
+                                        h: subH
+                                    };
+                                    slotSecond = {
+                                        x: boxP46Container.x,
+                                        y: boxP46Container.y,
+                                        w: boxP46Container.w,
+                                        h: subH
+                                    };
+                                } else {
+                                    const subW = (boxP46Container.w - gap) / 2;
+                                    slotFirst = {
+                                        x: boxP46Container.x,
+                                        y: boxP46Container.y,
+                                        w: subW,
+                                        h: boxP46Container.h
+                                    };
+                                    slotSecond = {
+                                        x: boxP46Container.x + subW + gap,
+                                        y: boxP46Container.y,
+                                        w: subW,
+                                        h: boxP46Container.h
+                                    };
+                                }
+
+                                const boxP4 = swap46 ? slotSecond : slotFirst;
+                                const boxP6 = swap46 ? slotFirst : slotSecond;
+
+                                const rotP4 = rotate46 === 'auto' ? getAutoRotation(p4, boxP4, 90) : Number(rotate46);
+                                const rotP6 = rotate46 === 'auto' ? getAutoRotation(p6, boxP6, 90) : Number(rotate46);
+
+                                drawPageInBox(backPage, p4, boxP4, fitMode, rotP4);
+                                drawPageInBox(backPage, p6, boxP6, fitMode, rotP6);
+
+                                if (showBorders) {
+                                    drawOptionalBorder(backPage, boxP3, rgb);
+                                    drawOptionalBorder(backPage, boxP4, rgb);
+                                    drawOptionalBorder(backPage, boxP6, rgb);
+                                }
+                                if (showGuides) {
+                                    drawCenterFoldLine(backPage, pageW, pageH, isLandscape, rgb);
+                                }
+                                if (flipBack180) {
+                                    backPage.setRotation(degrees(180));
+                                }
+                            }
+                        }
+
+                        if (activeCount > 1) {
+                            const pct = Math.round((chunkEnd / activeCount) * 100);
                             els.progressBar.style.width = `${pct}%`;
-                            els.progressSubText.textContent = `${idx + 1} / ${activeCount} জন (${pct}%)`;
+                            els.progressSubText.textContent = `${chunkEnd} / ${activeCount} জন (${pct}%)`;
                             await new Promise(r => setTimeout(r, 0));
                         }
                     }
 
                     if (genId !== currentGenId) return;
 
+                    els.loadingText.textContent = 'প্রিন্ট-রেডি PDF ফাইল সেভ হচ্ছে...';
                     state.outputBytes = await outDoc.save();
 
                     els.downloadBtn.disabled = false;
@@ -1387,17 +1665,25 @@
                         els.batchBar.classList.add('hidden');
                     }
 
+                    const modeLabel = custom2356Mode ? ' [পাতা ২,৩ / ৫,৬]' : '';
                     if (state.mode === 'bulk') {
-                        els.previewSubtitle.textContent = `বাল্ক প্রিন্ট রেডি: ${activeCount} জন ছাত্রছাত্রী • মোট ${activeCount * 2} পাতার A4 PDF`;
+                        els.previewSubtitle.textContent = `বাল্ক প্রিন্ট রেডি${modeLabel}: ${activeCount} জন ছাত্রছাত্রী • মোট ${activeCount * 2} পাতার A4 PDF`;
                     } else {
                         const currentNum = state.currentSetIndex + 1;
-                        els.previewSubtitle.textContent = `সিঙ্গেল মার্কশিট রেডি (ছাত্র #${currentNum}) • ২ পাতার A4 PDF`;
+                        els.previewSubtitle.textContent = `সিঙ্গেল মার্কশিট রেডি${modeLabel} (ছাত্র #${currentNum}) • ২ পাতার A4 PDF`;
                     }
 
                     await renderCurrentSetPreview();
                 } catch (err) {
                     console.error('PDF Generation Error:', err);
-                    showToast('PDF প্রসেস করতে সমস্যা হয়েছে। অনুগ্রহ করে সঠিক PDF ফাইল দিন।', 'error');
+                    const errMsg = String(err && err.message ? err.message : err || '');
+                    if (/encrypted|password/i.test(errMsg)) {
+                        showToast('এই PDF ফাইলটি পাসওয়ার্ড দিয়ে লক করা আছে। আনলক করে আবার আপলোড করুন।', 'error');
+                    } else if (/memory|allocation|rangeerror/i.test(errMsg)) {
+                        showToast('ফাইলটি মোবাইলের মেমোরির জন্য অনেক বড়! "ছাত্রছাত্রী রেঞ্জ" দিয়ে ২০-৩০ জন করে ভাগ করে তৈরি করুন।', 'error');
+                    } else {
+                        showToast('PDF প্রসেস করতে সমস্যা হয়েছে। ফাইলটি Google Chrome-এ খুলে অথবা রেঞ্জ ভাগ করে চেষ্টা করুন।', 'error');
+                    }
                 } finally {
                     if (genId === currentGenId) {
                         els.loadingOverlay.classList.add('hidden');
@@ -1407,8 +1693,18 @@
 
             /**
              * Renders a single PDF page onto a responsive HTML5 canvas using PDF.js.
+             * Cancels any in-flight render task on the same canvas to prevent overlap errors.
              */
-            async function renderPdfPageToCanvas(pdf, pageNum, canvas) {
+            async function renderPdfPageToCanvas(pdf, pageNum, canvas, taskKey) {
+                if (activeRenderTasks[taskKey]) {
+                    try {
+                        activeRenderTasks[taskKey].cancel();
+                    } catch (_) {
+                        // Ignore cancellation cleanup
+                    }
+                    activeRenderTasks[taskKey] = null;
+                }
+
                 const page = await pdf.getPage(pageNum);
                 const viewport = page.getViewport({ scale: 1.8 });
                 const ctx = canvas.getContext('2d');
@@ -1416,18 +1712,34 @@
                 canvas.height = viewport.height;
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
-                await page.render({ canvasContext: ctx, viewport }).promise;
+
+                const renderTask = page.render({ canvasContext: ctx, viewport });
+                activeRenderTasks[taskKey] = renderTask;
+                try {
+                    await renderTask.promise;
+                } catch (err) {
+                    if (err && err.name === 'RenderingCancelledException') return;
+                    throw err;
+                } finally {
+                    if (activeRenderTasks[taskKey] === renderTask) {
+                        activeRenderTasks[taskKey] = null;
+                    }
+                }
             }
 
             /**
              * Renders the current set's Front & Back A4 pages onto HTML5 canvases.
+             * Reuses the cached PDF.js document during Bulk navigation to save mobile RAM.
              */
             async function renderCurrentSetPreview() {
                 if (!state.outputBytes || !window.pdfjsLib) return;
 
                 try {
-                    const dataCopy = state.outputBytes.slice();
-                    const pdf = await pdfjsLib.getDocument({ data: dataCopy }).promise;
+                    if (!state.previewPdfDoc) {
+                        const dataCopy = state.outputBytes.slice();
+                        state.previewPdfDoc = await pdfjsLib.getDocument({ data: dataCopy }).promise;
+                    }
+                    const pdf = state.previewPdfDoc;
 
                     const isBulk = state.mode === 'bulk';
                     const totalVisible = isBulk ? (state.rangeEnd - state.rangeStart + 1) : state.totalSets;
@@ -1444,9 +1756,10 @@
                     els.prevSetBtn.disabled = state.currentSetIndex <= 0;
                     els.nextSetBtn.disabled = state.currentSetIndex >= totalVisible - 1;
 
-                    await renderPdfPageToCanvas(pdf, frontPageNum, els.canvasFront);
-                    await renderPdfPageToCanvas(pdf, backPageNum, els.canvasBack);
+                    await renderPdfPageToCanvas(pdf, frontPageNum, els.canvasFront, 'front');
+                    await renderPdfPageToCanvas(pdf, backPageNum, els.canvasBack, 'back');
                 } catch (err) {
+                    if (err && err.name === 'RenderingCancelledException') return;
                     console.error('Preview Render Error:', err);
                     showToast('প্রিভিউ দেখাতে সমস্যা হয়েছে, তবে আপনি PDF ডাউনলোড করতে পারবেন।', 'warning');
                 }
@@ -1477,14 +1790,14 @@
                     if (files.length === 1) {
                         const arrayBuffer = await files[0].arrayBuffer();
                         bytes = new Uint8Array(arrayBuffer);
-                        const tempDoc = await PDFLib.PDFDocument.load(bytes);
+                        const tempDoc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
                         pageCount = tempDoc.getPageCount();
                         displayName = files[0].name;
                     } else {
                         const mergedDoc = await PDFLib.PDFDocument.create();
                         for (const f of files) {
                             const ab = await f.arrayBuffer();
-                            const doc = await PDFLib.PDFDocument.load(ab);
+                            const doc = await PDFLib.PDFDocument.load(ab, { ignoreEncryption: true });
                             const copied = await mergedDoc.copyPages(doc, doc.getPageIndices());
                             copied.forEach(p => mergedDoc.addPage(p));
                         }
@@ -1529,6 +1842,9 @@
                     console.error('File Load Error:', err);
                     showToast('PDF ফাইলটি পড়া যায়নি। এটি পাসওয়ার্ড-সুরক্ষিত বা নষ্ট হতে পারে।', 'error');
                     els.loadingOverlay.classList.add('hidden');
+                } finally {
+                    // Allow re-selecting the exact same file cleanly if the user tries again
+                    els.pdfInput.value = '';
                 }
             }
 
@@ -1555,11 +1871,11 @@
                         const studentName = demoStudents[st];
                         const pageSpecs = [
                             { num: 1, title: 'PAGE 1 (SKIPPED)', subtitle: 'Cover / Instructions Page - Excluded', color: rgb(0.45, 0.48, 0.55), bg: rgb(0.96, 0.97, 0.98) },
-                            { num: 2, title: 'PAGE 2 - STUDENT PROFILE', subtitle: 'A4 FRONT SIDE (Left Half)', color: rgb(0.26, 0.22, 0.79), bg: rgb(0.94, 0.95, 1.0) },
-                            { num: 3, title: 'PAGE 3 - SUBJECT MARKS', subtitle: 'A4 BACK SIDE (Left Full Half)', color: rgb(0.02, 0.47, 0.34), bg: rgb(0.93, 0.99, 0.96) },
-                            { num: 4, title: 'PAGE 4 - CO-SCHOLASTIC', subtitle: 'A4 BACK SIDE (Right Top Quarter)', color: rgb(0.71, 0.33, 0.04), bg: rgb(1.0, 0.98, 0.92) },
-                            { num: 5, title: 'PAGE 5 - FINAL SUMMARY', subtitle: 'A4 FRONT SIDE (Right Half)', color: rgb(0.26, 0.22, 0.79), bg: rgb(0.94, 0.95, 1.0) },
-                            { num: 6, title: 'PAGE 6 - REMARKS & SIGN', subtitle: 'A4 BACK SIDE (Right Bottom Quarter)', color: rgb(0.71, 0.33, 0.04), bg: rgb(1.0, 0.98, 0.92) },
+                            { num: 2, title: 'PAGE 2 - STUDENT PROFILE', subtitle: 'A4 FRONT SIDE', color: rgb(0.26, 0.22, 0.79), bg: rgb(0.94, 0.95, 1.0) },
+                            { num: 3, title: 'PAGE 3 - SUBJECT MARKS', subtitle: 'PAGE 3 CONTENT', color: rgb(0.02, 0.47, 0.34), bg: rgb(0.93, 0.99, 0.96) },
+                            { num: 4, title: 'PAGE 4 - CO-SCHOLASTIC', subtitle: 'PAGE 4 CONTENT', color: rgb(0.71, 0.33, 0.04), bg: rgb(1.0, 0.98, 0.92) },
+                            { num: 5, title: 'PAGE 5 - FINAL SUMMARY', subtitle: 'PAGE 5 CONTENT', color: rgb(0.26, 0.22, 0.79), bg: rgb(0.94, 0.95, 1.0) },
+                            { num: 6, title: 'PAGE 6 - REMARKS & SIGN', subtitle: 'PAGE 6 CONTENT', color: rgb(0.71, 0.33, 0.04), bg: rgb(1.0, 0.98, 0.92) },
                         ];
 
                         for (const spec of pageSpecs) {
@@ -1608,10 +1924,34 @@
             }
 
             /**
-             * Helper to trigger a clean browser file download for any PDF byte array.
+             * Triggers a clean PDF download with automatic In-App Browser (Facebook) fallback.
              */
-            function triggerPdfDownload(bytes, filename, toastMessage) {
+            async function triggerPdfDownload(bytes, filename, toastMessage) {
                 const blob = new Blob([bytes], { type: 'application/pdf' });
+
+                // Inside Facebook/Instagram WebViews, standard blob downloads are silently blocked.
+                // Try the native Share/Save sheet first, and always remind the user to use Chrome.
+                if (isInAppBrowser()) {
+                    try {
+                        const pdfFile = new File([blob], filename, { type: 'application/pdf' });
+                        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                            await navigator.share({
+                                files: [pdfFile],
+                                title: filename,
+                                text: 'A4 Marksheet PDF',
+                            });
+                            showToast('ফাইল শেয়ার/সেভ মেনু খোলা হয়েছে!', 'success');
+                            return;
+                        }
+                    } catch (shareErr) {
+                        if (shareErr && shareErr.name === 'AbortError') return;
+                    }
+
+                    showToast('Facebook ব্রাউজার ডাউনলোড আটকে দিয়েছে! উপরে (⋮) থেকে "Open in Chrome" করে ডাউনলোড করুন।', 'warning');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                }
+
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -1619,8 +1959,8 @@
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(url), 5000);
-                showToast(toastMessage, 'success');
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+                showToast(`${toastMessage} (ফোনের Downloads ফোল্ডারে সেভ হবে)`, 'success');
             }
 
             /**
@@ -1643,7 +1983,7 @@
                 if (!state.outputBytes) return;
                 try {
                     const { PDFDocument } = PDFLib;
-                    const fullDoc = await PDFDocument.load(state.outputBytes);
+                    const fullDoc = await PDFDocument.load(state.outputBytes, { ignoreEncryption: true });
                     const total = fullDoc.getPageCount();
                     const indices = [];
 
@@ -1662,9 +2002,10 @@
                     const splitBytes = await splitDoc.save();
 
                     const baseName = state.sourceFileName.replace(/\.pdf$/i, '') || 'marksheet';
+                    const modeTag = state.settings.custom2356Mode ? '_P23_P56' : '';
                     const label = side === 'fronts'
-                        ? `FRONTS_Only_${state.rangeStart}_to_${state.rangeEnd}.pdf`
-                        : `BACKS_Only_${state.rangeStart}_to_${state.rangeEnd}${els.reverseBacksCheck.checked ? '_REVERSED' : ''}.pdf`;
+                        ? `FRONTS_Only_${state.rangeStart}_to_${state.rangeEnd}${modeTag}.pdf`
+                        : `BACKS_Only_${state.rangeStart}_to_${state.rangeEnd}${modeTag}${els.reverseBacksCheck.checked ? '_REVERSED' : ''}.pdf`;
 
                     triggerPdfDownload(
                         splitBytes,
@@ -1678,13 +2019,64 @@
             }
 
             /**
-             * Opens the generated PDF in a hidden iframe or new tab to trigger browser print dialog.
+             * Downloads only the first student's 2-page A4 sheet in Bulk Mode
+             * so teachers can run a 1-sheet printer test before printing the full class.
+             */
+            async function downloadTestStudentPDF() {
+                if (!state.outputBytes) return;
+                try {
+                    const { PDFDocument } = PDFLib;
+                    const fullDoc = await PDFDocument.load(state.outputBytes, { ignoreEncryption: true });
+                    const total = fullDoc.getPageCount();
+                    const testIndices = total >= 2 ? [0, 1] : [0];
+
+                    const testDoc = await PDFDocument.create();
+                    const copied = await testDoc.copyPages(fullDoc, testIndices);
+                    copied.forEach(p => testDoc.addPage(p));
+                    const testBytes = await testDoc.save();
+
+                    const baseName = state.sourceFileName.replace(/\.pdf$/i, '') || 'marksheet';
+                    const modeTag = state.settings.custom2356Mode ? '_P23_P56' : '';
+                    triggerPdfDownload(
+                        testBytes,
+                        `${baseName}_TEST_Student${state.rangeStart}${modeTag}_A4.pdf`,
+                        `টেস্ট প্রিন্ট PDF (শুধু #${state.rangeStart} নং ছাত্র) ডাউনলোড হয়েছে!`
+                    );
+                } catch (err) {
+                    console.error('Test Export Error:', err);
+                    showToast('টেস্ট প্রিন্ট PDF তৈরি করতে সমস্যা হয়েছে।', 'error');
+                }
+            }
+
+            /**
+             * Opens the generated PDF in a hidden iframe (desktop) or new tab/download (mobile)
+             * so printing works reliably across both computers and phones.
              */
             function printOutputPDF() {
                 if (!state.outputBytes) return;
+
+                if (isInAppBrowser()) {
+                    showToast('Facebook ব্রাউজার থেকে সরাসরি প্রিন্ট হয় না! উপরে (⋮) মেনু থেকে "Open in Chrome" করুন।', 'warning');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                }
+
                 try {
                     const blob = new Blob([state.outputBytes], { type: 'application/pdf' });
                     const url = URL.createObjectURL(blob);
+
+                    // Mobile browsers ignore hidden-iframe print(); open PDF directly or trigger download
+                    if (isMobileDevice()) {
+                        const opened = window.open(url, '_blank');
+                        if (!opened) {
+                            downloadOutputPDF();
+                        } else {
+                            showToast('PDF খোলা হয়েছে—এবার মেনু (⋮) থেকে Print সিলেক্ট করুন।', 'info');
+                            setTimeout(() => URL.revokeObjectURL(url), 60000);
+                        }
+                        return;
+                    }
+
                     const iframe = document.createElement('iframe');
                     iframe.style.display = 'none';
                     iframe.src = url;
@@ -1724,16 +2116,34 @@
                 if (e.target === els.helpModal) els.helpModal.classList.add('hidden');
             });
 
+            // Optional 4-Page Custom Duplex Mode Toggle (Page 2 & 3 Front, Page 5 & 6 Back)
+            bindEvent(els.custom2356Mode, 'change', () => {
+                const enabled = els.custom2356Mode.checked;
+                state.settings.custom2356Mode = enabled;
+                state.settings.swapFront = enabled ? false : true;
+                state.settings.swapBack = false;
+                syncSettingsUI();
+                generateMarksheetPDF();
+                showToast(
+                    enabled
+                        ? 'কাস্টম ডুপ্লেক্স চালু: ১ম পিঠে পাতা ২ ও ৩ • উল্টো পিঠে পাতা ৫ ও ৬।'
+                        : 'স্ট্যান্ডার্ড ৫-পাতা লেআউটে ফিরে আসা হয়েছে।',
+                    'info'
+                );
+            });
+
             // Quick 1-Click Presets & Reset
             bindEvent(els.presetLandscapeBtn, 'click', () => {
                 Object.assign(state.settings, {
+                    custom2356Mode: false,
                     orientation: 'landscape',
                     splitMode: 'vertical',
                     rotate46: '-90',
                     fitMode: 'contain',
                     margin: 6,
                     gap: 6,
-                    swapFront: state.settings.custom2356Mode ? false : true,
+                    swapFront: true,
+                    swapBack: false,
                     swap46: false,
                 });
                 syncSettingsUI();
@@ -1743,12 +2153,14 @@
 
             bindEvent(els.presetPortraitBtn, 'click', () => {
                 Object.assign(state.settings, {
+                    custom2356Mode: false,
                     orientation: 'portrait',
                     splitMode: 'horizontal',
                     rotate46: 'auto',
                     fitMode: 'contain',
                     margin: 6,
                     gap: 6,
+                    swapBack: false,
                     swap46: true,
                 });
                 syncSettingsUI();
@@ -1758,6 +2170,7 @@
 
             bindEvent(els.resetSettingsBtn, 'click', () => {
                 Object.assign(state.settings, {
+                    custom2356Mode: false,
                     orientation: 'landscape',
                     splitMode: 'vertical',
                     rotate46: '-90',
@@ -1773,30 +2186,10 @@
                     swapFront: true,
                     swapBack: false,
                     swap46: false,
-                    custom2356Mode: false,
                 });
                 syncSettingsUI();
                 generateMarksheetPDF();
                 showToast('সব সেটিংস রিসেট করা হয়েছে।', 'info');
-            });
-
-            // Optional 4-Page Duplex Mode Toggle (Pages 2 & 3 on Front, Pages 5 & 6 on Back)
-            bindEvent(els.custom2356Mode, 'change', () => {
-                const enabled = els.custom2356Mode.checked;
-                state.settings.custom2356Mode = enabled;
-                if (enabled) {
-                    // Start cleanly with Page 2 | Page 3 on Front and Page 5 | Page 6 on Back
-                    state.settings.swapFront = false;
-                    state.settings.swapBack = false;
-                    showToast('কাস্টম ডুপ্লেক্স চালু: ১ম পিঠে পাতা ২ ও ৩, উল্টো পিঠে পাতা ৫ ও ৬।', 'info');
-                } else {
-                    // Restore standard default (Page 5 | Page 2 on Front, Page 3 + 4,6 on Back)
-                    state.settings.swapFront = true;
-                    state.settings.swapBack = false;
-                    showToast('স্ট্যান্ডার্ড ৫-পাতা মার্কশিট লেআউট চালু হয়েছে।', 'info');
-                }
-                syncSettingsUI();
-                generateMarksheetPDF();
             });
 
             // File Input & Drag-and-Drop
@@ -1830,7 +2223,8 @@
             });
 
             // Clear File
-            bindEvent(els.clearFileBtn, 'click', () => {
+            bindEvent(els.clearFileBtn, 'click', async () => {
+                await disposePreviewPdf();
                 state.sourceBytes = null;
                 state.outputBytes = null;
                 state.sourceFileName = '';
@@ -1974,14 +2368,17 @@
                 }
             });
 
-            // Download & Print
+            // Download, Print & Share
             bindEvent(els.downloadBtn, 'click', downloadOutputPDF);
             bindEvent(els.printBtn, 'click', printOutputPDF);
             bindEvent(els.downloadFrontsBtn, 'click', () => downloadSplitSidePDF('fronts'));
             bindEvent(els.downloadBacksBtn, 'click', () => downloadSplitSidePDF('backs'));
+            bindEvent(els.downloadTestBtn, 'click', downloadTestStudentPDF);
+            bindEvent(els.shareSiteBtn, 'click', shareWebsite);
 
-            // Initialize schematic on load
-            updateSchematic();
+            // Initialize UI, schematic & in-app browser check on load
+            syncSettingsUI();
+            initInAppBrowserNotice();
         });
     </script>
 </body>
